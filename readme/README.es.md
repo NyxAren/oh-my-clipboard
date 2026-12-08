@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="assets/logo.png" width="128" height="128" alt="icono de oh-my-clipboard">
+  <img src="../assets/logo.png" width="128" height="128" alt="icono de oh-my-clipboard">
 </p>
 
 <h1 align="center">oh-my-clipboard</h1>
 
 <p align="center">
   Un gestor de portapapeles para macOS ligero, gratuito y de código abierto.<br>
-  <a href="README.md">English</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <b>Español</b> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a>
+  <a href="../README.md">English</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <b>Español</b> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a>
 </p>
 
 > Esta traducción se ha generado automáticamente. Si encuentras algo raro o incorrecto, avísanos con un issue o un pull request.
@@ -17,8 +17,8 @@ Pulsa ⇧⌘V para mostrar en la parte inferior de la pantalla todo lo que has c
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/shots/shelf-en-dark.jpg">
-    <img src="docs/shots/shelf-en-light.jpg" width="860" alt="La fila de tarjetas en la parte inferior de la pantalla">
+    <source media="(prefers-color-scheme: dark)" srcset="../docs/shots/shelf-en-dark.jpg">
+    <img src="../docs/shots/shelf-en-light.jpg" width="860" alt="La fila de tarjetas en la parte inferior de la pantalla">
   </picture>
 </p>
 
@@ -122,4 +122,4 @@ Si el binario de la app se ejecuta con `--watch-pasteboard`, se niega a arrancar
 
 ## Licencia
 
-[MIT](LICENSE). Las actualizaciones usan [Sparkle](https://sparkle-project.org), también con licencia MIT.
+[MIT](../LICENSE). Las actualizaciones usan [Sparkle](https://sparkle-project.org), también con licencia MIT.

@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="assets/logo.png" width="128" height="128" alt="oh-my-clipboard 圖示">
+  <img src="../assets/logo.png" width="128" height="128" alt="oh-my-clipboard 圖示">
 </p>
 
 <h1 align="center">oh-my-clipboard</h1>
 
 <p align="center">
   輕巧、免費、開源的 macOS 剪貼簿工具。<br>
-  <a href="README.md">English</a> · <b>繁體中文</b> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a>
+  <a href="../README.md">English</a> · <b>繁體中文</b> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a>
 </p>
 
 ---
@@ -15,8 +15,8 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/shots/shelf-zh-Hant-dark.jpg">
-    <img src="docs/shots/shelf-zh-Hant-light.jpg" width="860" alt="螢幕底部的卡片面板">
+    <source media="(prefers-color-scheme: dark)" srcset="../docs/shots/shelf-zh-Hant-dark.jpg">
+    <img src="../docs/shots/shelf-zh-Hant-light.jpg" width="860" alt="螢幕底部的卡片面板">
   </picture>
 </p>
 
@@ -119,4 +119,4 @@ app 執行檔帶 `--watch-pasteboard` 時一定要同時給暫存的 `--db`，�
 
 ## 授權
 
-[MIT](LICENSE)。更新功能使用 [Sparkle](https://sparkle-project.org)，同樣是 MIT 授權。
+[MIT](../LICENSE)。更新功能使用 [Sparkle](https://sparkle-project.org)，同樣是 MIT 授權。

@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="assets/logo.png" width="128" height="128" alt="oh-my-clipboard 아이콘">
+  <img src="../assets/logo.png" width="128" height="128" alt="oh-my-clipboard 아이콘">
 </p>
 
 <h1 align="center">oh-my-clipboard</h1>
 
 <p align="center">
   가볍고 무료인 오픈 소스 macOS 클립보드 관리자.<br>
-  <a href="README.md">English</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <b>한국어</b> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a>
+  <a href="../README.md">English</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <b>한국어</b> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a>
 </p>
 
 > 이 문서는 기계 번역입니다. 어색하거나 틀린 부분을 발견하면 Issue나 pull request로 알려 주세요.
@@ -17,8 +17,8 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/shots/shelf-en-dark.jpg">
-    <img src="docs/shots/shelf-en-light.jpg" width="860" alt="화면 아래쪽의 카드 목록">
+    <source media="(prefers-color-scheme: dark)" srcset="../docs/shots/shelf-en-dark.jpg">
+    <img src="../docs/shots/shelf-en-light.jpg" width="860" alt="화면 아래쪽의 카드 목록">
   </picture>
 </p>
 
@@ -122,4 +122,4 @@ scripts/shelf-snapshot.sh <출력 폴더>    # 샘플 데이터로 선반과 설
 
 ## 라이선스
 
-[MIT](LICENSE). 업데이트에는 [Sparkle](https://sparkle-project.org)을 사용하며, Sparkle도 MIT 라이선스입니다.
+[MIT](../LICENSE). 업데이트에는 [Sparkle](https://sparkle-project.org)을 사용하며, Sparkle도 MIT 라이선스입니다.

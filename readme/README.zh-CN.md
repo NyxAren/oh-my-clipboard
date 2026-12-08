@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="assets/logo.png" width="128" height="128" alt="oh-my-clipboard 图标">
+  <img src="../assets/logo.png" width="128" height="128" alt="oh-my-clipboard 图标">
 </p>
 
 <h1 align="center">oh-my-clipboard</h1>
 
 <p align="center">
   轻巧、免费、开源的 macOS 剪贴板工具。<br>
-  <a href="README.md">English</a> · <a href="README.zh-TW.md">繁體中文</a> · <b>简体中文</b> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a>
+  <a href="../README.md">English</a> · <a href="README.zh-TW.md">繁體中文</a> · <b>简体中文</b> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a>
 </p>
 
 > 这份说明是机器翻译的。如果发现不通顺或错误的地方，欢迎通过 Issue 或 pull request 告诉我们。
@@ -17,8 +17,8 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/shots/shelf-en-dark.jpg">
-    <img src="docs/shots/shelf-en-light.jpg" width="860" alt="屏幕底部的卡片面板">
+    <source media="(prefers-color-scheme: dark)" srcset="../docs/shots/shelf-en-dark.jpg">
+    <img src="../docs/shots/shelf-en-light.jpg" width="860" alt="屏幕底部的卡片面板">
   </picture>
 </p>
 
@@ -122,4 +122,4 @@ App 可执行文件带 `--watch-pasteboard` 时必须同时给出临时的 `--db
 
 ## 许可证
 
-[MIT](LICENSE)。更新功能使用 [Sparkle](https://sparkle-project.org)，同样是 MIT 许可。
+[MIT](../LICENSE)。更新功能使用 [Sparkle](https://sparkle-project.org)，同样是 MIT 许可。

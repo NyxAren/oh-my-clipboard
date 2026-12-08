@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="assets/logo.png" width="128" height="128" alt="oh-my-clipboard-Symbol">
+  <img src="../assets/logo.png" width="128" height="128" alt="oh-my-clipboard-Symbol">
 </p>
 
 <h1 align="center">oh-my-clipboard</h1>
 
 <p align="center">
   Ein schlanker, kostenloser Open-Source-Zwischenablage-Manager für macOS.<br>
-  <a href="README.md">English</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <b>Deutsch</b>
+  <a href="../README.md">English</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <b>Deutsch</b>
 </p>
 
 > Diese Übersetzung wurde maschinell erstellt. Wenn dir etwas seltsam oder falsch vorkommt, sag uns bitte in einem Issue oder Pull Request Bescheid.
@@ -17,8 +17,8 @@ Drücke ⇧⌘V, um unten auf dem Bildschirm alles anzuzeigen, was du kopiert ha
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/shots/shelf-en-dark.jpg">
-    <img src="docs/shots/shelf-en-light.jpg" width="860" alt="Die Kartenleiste am unteren Bildschirmrand">
+    <source media="(prefers-color-scheme: dark)" srcset="../docs/shots/shelf-en-dark.jpg">
+    <img src="../docs/shots/shelf-en-light.jpg" width="860" alt="Die Kartenleiste am unteren Bildschirmrand">
   </picture>
 </p>
 
@@ -122,4 +122,4 @@ Wird das Programm mit `--watch-pasteboard` gestartet, verweigert es den Start, s
 
 ## Lizenz
 
-[MIT](LICENSE). Für Updates wird [Sparkle](https://sparkle-project.org) verwendet, ebenfalls unter MIT-Lizenz.
+[MIT](../LICENSE). Für Updates wird [Sparkle](https://sparkle-project.org) verwendet, ebenfalls unter MIT-Lizenz.

@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="assets/logo.png" width="128" height="128" alt="icône d’oh-my-clipboard">
+  <img src="../assets/logo.png" width="128" height="128" alt="icône d’oh-my-clipboard">
 </p>
 
 <h1 align="center">oh-my-clipboard</h1>
 
 <p align="center">
   Un gestionnaire de presse-papiers pour macOS léger, gratuit et open source.<br>
-  <a href="README.md">English</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.es.md">Español</a> · <b>Français</b> · <a href="README.de.md">Deutsch</a>
+  <a href="../README.md">English</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.es.md">Español</a> · <b>Français</b> · <a href="README.de.md">Deutsch</a>
 </p>
 
 > Cette traduction a été générée automatiquement. Si quelque chose sonne faux ou est incorrect, dites-le-nous dans un issue ou un pull request.
@@ -17,8 +17,8 @@ Appuyez sur ⇧⌘V pour afficher en bas de l’écran tout ce que vous avez cop
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/shots/shelf-en-dark.jpg">
-    <img src="docs/shots/shelf-en-light.jpg" width="860" alt="La rangée de cartes en bas de l’écran">
+    <source media="(prefers-color-scheme: dark)" srcset="../docs/shots/shelf-en-dark.jpg">
+    <img src="../docs/shots/shelf-en-light.jpg" width="860" alt="La rangée de cartes en bas de l’écran">
   </picture>
 </p>
 
@@ -122,4 +122,4 @@ Lancé avec `--watch-pasteboard`, l’exécutable de l’app refuse de démarrer
 
 ## Licence
 
-[MIT](LICENSE). Les mises à jour utilisent [Sparkle](https://sparkle-project.org), également sous licence MIT.
+[MIT](../LICENSE). Les mises à jour utilisent [Sparkle](https://sparkle-project.org), également sous licence MIT.

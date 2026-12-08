@@ -162,17 +162,26 @@ struct LocalizationTests {
     }
 
     /// 每種語言的 README 段落數一樣，而且互相連到其他語言；翻譯的內容沒辦法自動比對，至少結構不能走樣。
+    /// 英文版 README.md 在根目錄，其他語言在 readme/。
     @Test func readmesStayInStep() throws {
-        let files = try FileManager.default.contentsOfDirectory(atPath: repoRoot.path)
-            .filter { $0.hasPrefix("README") && $0.hasSuffix(".md") }.sorted()
+        let translations = try FileManager.default
+            .contentsOfDirectory(atPath: repoRoot.appendingPathComponent("readme").path)
+            .filter { $0.hasPrefix("README.") && $0.hasSuffix(".md") }.sorted()
+        let files = ["README.md"] + translations.map { "readme/\($0)" }
         #expect(files.count == L10n.languages.count)
         let english = try String(contentsOf: repoRoot.appendingPathComponent("README.md"), encoding: .utf8)
         let sections = english.components(separatedBy: "\n## ").count
         for file in files {
             let text = try String(contentsOf: repoRoot.appendingPathComponent(file), encoding: .utf8)
             #expect(text.components(separatedBy: "\n## ").count == sections, "\(file) 的段落數跟英文版不同")
+            let inReadmeFolder = file.hasPrefix("readme/")
             for other in files where other != file {
-                #expect(text.contains("href=\"\(other)\""), "\(file) 沒有連到 \(other)")
+                let href = switch (inReadmeFolder, other.hasPrefix("readme/")) {
+                case (false, _): other
+                case (true, true): String(other.dropFirst("readme/".count))
+                case (true, false): "../\(other)"
+                }
+                #expect(text.contains("href=\"\(href)\""), "\(file) 沒有連到 \(other)")
             }
         }
     }

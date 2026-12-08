@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="assets/logo.png" width="128" height="128" alt="oh-my-clipboard アイコン">
+  <img src="../assets/logo.png" width="128" height="128" alt="oh-my-clipboard アイコン">
 </p>
 
 <h1 align="center">oh-my-clipboard</h1>
 
 <p align="center">
   軽くて無料、オープンソースの macOS クリップボードマネージャ。<br>
-  <a href="README.md">English</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.zh-CN.md">简体中文</a> · <b>日本語</b> · <a href="README.ko.md">한국어</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a>
+  <a href="../README.md">English</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.zh-CN.md">简体中文</a> · <b>日本語</b> · <a href="README.ko.md">한국어</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a>
 </p>
 
 > このドキュメントは機械翻訳です。不自然な表現や誤りを見つけたら、Issue や pull request で教えてください。
@@ -17,8 +17,8 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/shots/shelf-en-dark.jpg">
-    <img src="docs/shots/shelf-en-light.jpg" width="860" alt="画面下部のカードの棚">
+    <source media="(prefers-color-scheme: dark)" srcset="../docs/shots/shelf-en-dark.jpg">
+    <img src="../docs/shots/shelf-en-light.jpg" width="860" alt="画面下部のカードの棚">
   </picture>
 </p>
 
@@ -122,4 +122,4 @@ App の実行ファイルを `--watch-pasteboard` 付きで起動する場合、
 
 ## ライセンス
 
-[MIT](LICENSE)。アップデートには [Sparkle](https://sparkle-project.org) を使っています（こちらも MIT ライセンス）。
+[MIT](../LICENSE)。アップデートには [Sparkle](https://sparkle-project.org) を使っています（こちらも MIT ライセンス）。
