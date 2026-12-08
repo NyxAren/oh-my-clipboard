@@ -20,7 +20,7 @@ Press ⇧⌘V to bring up a shelf of everything you've copied, then pick a card 
   </picture>
 </p>
 
-[Website](https://nyxaren.github.io/oh-my-clipboard/)
+[Website](https://omc.nyxaren.io/)
 
 ## Less is more
 

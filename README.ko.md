@@ -22,7 +22,7 @@
   </picture>
 </p>
 
-[웹사이트](https://nyxaren.github.io/oh-my-clipboard/)
+[웹사이트](https://omc.nyxaren.io/)
 
 ## 적을수록 좋다
 

@@ -22,7 +22,7 @@ Appuyez sur ⇧⌘V pour afficher en bas de l’écran tout ce que vous avez cop
   </picture>
 </p>
 
-[Site web](https://nyxaren.github.io/oh-my-clipboard/)
+[Site web](https://omc.nyxaren.io/)
 
 ## Moins, c’est mieux
 

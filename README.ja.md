@@ -22,7 +22,7 @@
   </picture>
 </p>
 
-[ウェブサイト](https://nyxaren.github.io/oh-my-clipboard/)
+[ウェブサイト](https://omc.nyxaren.io/)
 
 ## Less is more
 

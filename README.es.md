@@ -22,7 +22,7 @@ Pulsa ⇧⌘V para mostrar en la parte inferior de la pantalla todo lo que has c
   </picture>
 </p>
 
-[Sitio web](https://nyxaren.github.io/oh-my-clipboard/)
+[Sitio web](https://omc.nyxaren.io/)
 
 ## Menos es más
 

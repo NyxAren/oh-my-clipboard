@@ -22,7 +22,7 @@ Drücke ⇧⌘V, um unten auf dem Bildschirm alles anzuzeigen, was du kopiert ha
   </picture>
 </p>
 
-[Website](https://nyxaren.github.io/oh-my-clipboard/)
+[Website](https://omc.nyxaren.io/)
 
 ## Weniger ist mehr
 

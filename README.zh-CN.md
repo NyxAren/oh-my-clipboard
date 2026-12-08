@@ -22,7 +22,7 @@
   </picture>
 </p>
 
-[网站](https://nyxaren.github.io/oh-my-clipboard/)
+[网站](https://omc.nyxaren.io/)
 
 ## 少即是多
 

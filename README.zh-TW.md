@@ -20,7 +20,7 @@
   </picture>
 </p>
 
-[網站](https://nyxaren.github.io/oh-my-clipboard/)
+[網站](https://omc.nyxaren.io/)
 
 ## 少即是多
 
