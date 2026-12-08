@@ -7,7 +7,7 @@
 # 只有我們的那一張會寫到暫存資料夾（權限 700，結束時刪除），其他身分的私鑰不會落地。
 set -euo pipefail
 
-readonly NAME="oh-my-clipboard Local Signing"
+readonly CERT_NAME="oh-my-clipboard Local Signing"
 readonly KEYCHAIN="${KEYCHAIN:-$HOME/Library/Keychains/login.keychain-db}"
 repo="${1:?用法：scripts/export-signing-cert.sh <owner>/<repo>}"
 
@@ -21,7 +21,7 @@ all_pass="$(/usr/bin/openssl rand -hex 16)"
 select_identity=$(cat <<'PYTHON'
 import os, re, subprocess, sys
 
-name, work = os.environ["NAME"], os.environ["WORK"]
+name, work = os.environ["CERT_NAME"], os.environ["WORK"]
 text = sys.stdin.read()
 pems = [m.group(0) for m in re.finditer(r"-----BEGIN ([A-Z ]+)-----.*?-----END \1-----\n", text, re.S)]
 
@@ -44,11 +44,11 @@ PYTHON
 
 security export -k "$KEYCHAIN" -t identities -f pkcs12 -P "$all_pass" \
   | /usr/bin/openssl pkcs12 -passin "pass:$all_pass" -nodes 2>/dev/null \
-  | NAME="$NAME" WORK="$work" python3 -I -c "$select_identity"
+  | env CERT_NAME="$CERT_NAME" WORK="$work" python3 -I -c "$select_identity"
 
 out_pass="$(/usr/bin/openssl rand -hex 16)"
 # 用系統的 LibreSSL 包：Homebrew 的 OpenSSL 3 預設的 p12 加密方式，macOS 的 security import 讀不了。
-/usr/bin/openssl pkcs12 -export -name "$NAME" -inkey "$work/key.pem" -in "$work/cert.pem" \
+/usr/bin/openssl pkcs12 -export -name "$CERT_NAME" -inkey "$work/key.pem" -in "$work/cert.pem" \
   -out "$work/id.p12" -passout "pass:$out_pass"
 
 base64 < "$work/id.p12" | tr -d '\n' | gh secret set SIGNING_CERT_P12 --repo "$repo"
