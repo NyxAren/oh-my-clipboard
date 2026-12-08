@@ -163,8 +163,7 @@ struct LocalizationTests {
 
     /// 每種語言的 README 段落數一樣，而且互相連到其他語言；翻譯的內容沒辦法自動比對，至少結構不能走樣。
     /// 英文版 README.md 在根目錄，其他語言在 readme/。
-    /// 只讀檔案，不佔主執行緒：同時在跑的計時器測試（PasteboardWatcherTests）要靠主執行緒在 2 秒內輪到。
-    @Test nonisolated func readmesStayInStep() throws {
+    @Test func readmesStayInStep() throws {
         let translations = try FileManager.default
             .contentsOfDirectory(atPath: repoRoot.appendingPathComponent("readme").path)
             .filter { $0.hasPrefix("README.") && $0.hasSuffix(".md") }.sorted()

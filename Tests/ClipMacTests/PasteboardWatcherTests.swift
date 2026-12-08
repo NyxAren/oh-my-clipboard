@@ -243,7 +243,8 @@ struct PasteboardWatcherTests {
         defer { watcher.stop() }
         write("tick", to: pasteboard)
 
-        let deadline = ContinuousClock.now + .seconds(2)
+        // 上限只是保險：一收到就跳出。測試目標整個跑在主執行緒上，CI 機器慢的時候計時器要等好幾秒才輪得到。
+        let deadline = ContinuousClock.now + .seconds(10)
         while delivered.isEmpty && ContinuousClock.now < deadline { try await Task.sleep(for: .milliseconds(10)) }
         #expect(delivered.map(\.representations.first?.data) == [Data("tick".utf8)])
 
@@ -261,7 +262,8 @@ struct PasteboardWatcherTests {
         defer { watcher.stop() }
         write("hunter2", to: pasteboard, extra: [concealed.rawValue: ""])
 
-        let deadline = ContinuousClock.now + .seconds(2)
+        // 上限只是保險：一收到就跳出。測試目標整個跑在主執行緒上，CI 機器慢的時候計時器要等好幾秒才輪得到。
+        let deadline = ContinuousClock.now + .seconds(10)
         while skipped.isEmpty && ContinuousClock.now < deadline { try await Task.sleep(for: .milliseconds(10)) }
         #expect(skipped == [.skipped(.markedType(concealed.rawValue))])
     }
