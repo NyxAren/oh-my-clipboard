@@ -2,5 +2,40 @@
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
   <channel>
     <title>oh-my-clipboard</title>
+    <item>
+      <title>0.1.0</title>
+      <sparkle:version>0.1.0</sparkle:version>
+      <sparkle:shortVersionString>0.1.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+      <pubDate>Tue, 08 Dec 2026 06:30:26 GMT</pubDate>
+      <description sparkle:format="markdown"><![CDATA[
+First public release.
+
+- Press ⇧⌘V to bring up everything you've copied, then pick a card to paste it into the app you were using
+- Text, rich text, links, images and files
+- Search, with app:, type: and date: filters
+- Password managers and content marked as concealed are never recorded; you can exclude other apps too
+- History stays on this Mac, with a retention period you choose
+- Automatic update checks, with optional pre-releases
+- Interface in 8 languages
+
+Requires macOS 26 or later.
+
+---
+
+第一個公開版本。
+
+- 按 ⇧⌘V 叫出複製過的內容，選一張卡片貼回原本的 app
+- 支援文字、格式化文字、連結、圖片、檔案
+- 搜尋，可用 app:、type:、date: 篩選
+- 密碼管理器與標記為機密的內容不記錄，也可以自己排除 app
+- 歷史只存在這台 Mac，可設定保留期限
+- 自動檢查更新，可選擇接收預先發行版
+- 介面支援 8 種語言
+
+需要 macOS 26 以上。
+]]></description>
+      <enclosure url="https://github.com/NyxAren/oh-my-clipboard/releases/download/v0.1.0/oh-my-clipboard-0.1.0.dmg" sparkle:edSignature="JMbCvohzqFbliZ94MGX0JEyXkncwI2C67jL+zQtpFbtTrTxPaQQCf33yU6gqx+MVSjE6eOyG3aBYj29IfLfdCA==" length="2799615" type="application/octet-stream"/>
+    </item>
   </channel>
 </rss>
