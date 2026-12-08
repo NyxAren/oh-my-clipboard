@@ -3,6 +3,22 @@
   <channel>
     <title>oh-my-clipboard</title>
     <item>
+      <title>0.1.1-beta.1</title>
+      <sparkle:version>0.1.1-beta.1</sparkle:version>
+      <sparkle:shortVersionString>0.1.1-beta.1</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+      <sparkle:channel>beta</sparkle:channel>
+      <pubDate>Tue, 08 Dec 2026 09:45:25 GMT</pubDate>
+      <description sparkle:format="markdown"><![CDATA[
+Test release for the update process. No changes from 0.1.0.
+
+---
+
+測試更新流程用的版本，內容跟 0.1.0 相同。
+]]></description>
+      <enclosure url="https://github.com/NyxAren/oh-my-clipboard/releases/download/v0.1.1-beta.1/oh-my-clipboard-0.1.1-beta.1.dmg" sparkle:edSignature="mf48n2jOB+t9qqShOHM0xDjDAQQ9hzCaGgq3rG6XYh6i/MC9LBZZE8suIxl9sQToP2VdLvXx3t/dG35cOKbjDw==" length="2799603" type="application/octet-stream"/>
+    </item>
+    <item>
       <title>0.1.0</title>
       <sparkle:version>0.1.0</sparkle:version>
       <sparkle:shortVersionString>0.1.0</sparkle:shortVersionString>
