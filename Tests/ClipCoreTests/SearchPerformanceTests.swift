@@ -52,11 +52,14 @@ private func generatedClips(count: Int) -> [NewClip] {
 @Suite(.serialized, .tags(.performance))
 struct SearchPerformanceTests {
     static let itemCount = 100_000
+    /// GitHub Actions 的機器忽快忽慢（同一份程式碼一天內慢了一倍），CI 上預算放寬成 2 倍；
+    /// 下面寫的數字才是真正的要求，在本機把關。
+    static let budgetScale = ProcessInfo.processInfo.environment["CI"] == "true" ? 2 : 1
     /// 走索引、湊滿一頁就停的查詢。
-    static let indexedBudget = Duration.milliseconds(30)
+    static let indexedBudget = Duration.milliseconds(30 * budgetScale)
     /// 照定義就得掃完整張表的查詢：少於 3 字又很少命中的詞（trigram 用不上），
     /// 以及很少命中的 app 篩選（同時比對兩個欄位的前綴）。搜尋在背景執行、有 debounce，100 ms 內感覺不到。
-    static let fullScanBudget = Duration.milliseconds(100)
+    static let fullScanBudget = Duration.milliseconds(100 * budgetScale)
 
     @Test func everyQueryKindStaysUnderBudgetAt100kItems() async throws {
         try await withTemporaryDirectory { directory in
