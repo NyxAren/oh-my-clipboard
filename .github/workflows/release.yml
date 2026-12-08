@@ -1,0 +1,220 @@
+name: Release
+
+# 推 v* tag 就發版。順序：先把所有會失敗的檢查做完 → build、測試、做 dmg → 建草稿 Release 並上傳 dmg →
+# 簽 dmg、產生 appcast item → 發布 Release（dmg 下載得到了）→ 最後才把 appcast 推回 main。
+# 一次只推一個 tag（concurrency 只保留一個排隊中的 run，連推多個 tag 會取消中間那個）。
+on:
+  push:
+    tags: ['v*']
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: xcode-27  # 理由見 ci.yml
+    timeout-minutes: 45
+    permissions:
+      contents: write  # 建 Release、把 appcast 推回 main
+      pages: write     # 推完 appcast 之後觸發 Pages 重新 build
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false  # token 只在需要的步驟才給
+
+      # 公開的動作（建 Release、推 appcast）之前，先把所有可能失敗的條件都檢查完。
+      - name: 檢查 tag、版本、更新內容與私鑰
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SIGNING_CERT_P12: ${{ secrets.SIGNING_CERT_P12 }}
+          SIGNING_CERT_PASSWORD: ${{ secrets.SIGNING_CERT_PASSWORD }}
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+
+          # 版本號就是 tag 去掉 v（bundle.sh 從環境變數 VERSION 讀），格式要像 0.2.0 或 0.2.0-beta.1。
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$ ]]; then
+            echo "::error::tag「$GITHUB_REF_NAME」的版本號格式不對，要像 v0.2.0 或 v0.2.0-beta.1"
+            exit 1
+          fi
+
+          # 更新內容就是 annotated tag 的訊息。actions/checkout 可能把 annotated tag 留成輕量 tag 或沒抓，
+          # 所以明確把 tag 物件抓下來（這一步才需要 token，用暫時的 extraheader）。
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64)"
+          echo "::add-mask::${auth#AUTHORIZATION: basic }"
+          git -c "http.https://github.com/.extraheader=$auth" fetch --no-tags --force origin \
+            "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
+          # tag 被移動過（指到的 commit 不是觸發這次 run 的那個）就停。
+          tag_commit="$(git rev-parse "refs/tags/$GITHUB_REF_NAME^{commit}")"
+          if [[ "$tag_commit" != "$GITHUB_SHA" ]]; then
+            echo "::error::$GITHUB_REF_NAME 現在指到 $tag_commit，但這次 run 是由 $GITHUB_SHA 觸發的；tag 被移動過。"
+            exit 1
+          fi
+          notes_file="$RUNNER_TEMP/release-notes.md"
+          # 不是 annotated tag、訊息是空的、含 ]]>（會弄壞 appcast 的 CDATA）都會在這裡失敗；簽章區塊會被去掉。
+          if ! python3 -I scripts/tag-notes.py "$GITHUB_REF_NAME" "$notes_file"; then
+            echo "::error::$GITHUB_REF_NAME 的更新內容不合格（見上面的訊息）。刪掉 tag、用 git tag -a --cleanup=verbatim -F <notes 檔案> 重建再推。"
+            exit 1
+          fi
+
+          # tag 指到的 commit 要在 main 上（compare 的狀態是 behind 或 identical）。
+          status="$(gh api "repos/$GITHUB_REPOSITORY/compare/main...$GITHUB_SHA" --jq .status)"
+          case "$status" in
+            behind|identical) ;;
+            *) echo "::error::$GITHUB_REF_NAME 指到的 commit 不在 main 上（compare 狀態：$status）"; exit 1 ;;
+          esac
+
+          # 這一版不能已經在 main 的 appcast 裡（看 origin/main，不看 tag 的內容）。
+          err="$(mktemp)"
+          if main_appcast="$(gh api "repos/$GITHUB_REPOSITORY/contents/docs/appcast.xml?ref=main" -H 'Accept: application/vnd.github.raw' 2>"$err")"; then
+            if grep -q "<sparkle:version>$version</sparkle:version>" <<<"$main_appcast"; then
+              echo "::error::main 的 docs/appcast.xml 裡已經有 $version 了"
+              exit 1
+            fi
+          elif grep -q "Not Found" "$err"; then
+            echo "main 上還沒有 docs/appcast.xml，會新建。"
+          else
+            cat "$err" >&2
+            exit 1
+          fi
+
+          # 已經發布過的 Release 不能重發；草稿可以（上次中途失敗留下的），之後會覆蓋裡面的 dmg。
+          state="$(gh release list --limit 200 --json tagName,isDraft --jq ".[] | select(.tagName==\"$GITHUB_REF_NAME\") | .isDraft")"
+          if [[ "$state" == "false" ]]; then
+            echo "::error::$GITHUB_REF_NAME 的 Release 已經發布了；中途失敗的補救見 CLAUDE.local.md。"
+            exit 1
+          fi
+
+          # 簽章憑證與 Sparkle 私鑰。
+          [[ -n "$SIGNING_CERT_P12" && -n "$SIGNING_CERT_PASSWORD" ]] \
+            || { echo "::error::缺少 SIGNING_CERT_P12 / SIGNING_CERT_PASSWORD secret"; exit 1; }
+          [[ -n "$SPARKLE_PRIVATE_KEY" ]] || { echo "::error::缺少 SPARKLE_PRIVATE_KEY secret"; exit 1; }
+          # ed25519-public-key.py 會檢查是 32 byte 的 seed；再比對 bundle.sh 內建的公鑰。私鑰只經過 stdin，不寫檔。
+          derived="$(python3 -I scripts/ed25519-public-key.py /dev/stdin <<<"$SPARKLE_PRIVATE_KEY")"
+          expected="$(sed -nE 's/^readonly SPARKLE_PUBLIC_KEY="([^"]+)".*/\1/p' scripts/bundle.sh)"
+          if [[ -z "$expected" || "$derived" != "$expected" ]]; then
+            echo "::error::SPARKLE_PRIVATE_KEY 推出來的公鑰跟 scripts/bundle.sh 的 SPARKLE_PUBLIC_KEY 對不起來"
+            exit 1
+          fi
+
+          {
+            echo "VERSION=$version"
+            echo "RELEASE_NOTES=$notes_file"
+            echo "KEYCHAIN_PATH=$RUNNER_TEMP/signing.keychain-db"
+          } >> "$GITHUB_ENV"
+
+      - name: Toolchain 版本
+        run: |
+          swift --version
+          xcrun --show-sdk-version
+
+      - name: 匯入簽章憑證到暫時的鑰匙圈
+        env:
+          SIGNING_CERT_P12: ${{ secrets.SIGNING_CERT_P12 }}
+          SIGNING_CERT_PASSWORD: ${{ secrets.SIGNING_CERT_PASSWORD }}
+        run: |
+          set -euo pipefail
+          keychain_password="$(uuidgen)"
+          echo "::add-mask::$keychain_password"
+          umask 077
+          printf '%s' "$SIGNING_CERT_P12" | base64 --decode > "$RUNNER_TEMP/signing.p12"
+          security create-keychain -p "$keychain_password" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 3600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$keychain_password" "$KEYCHAIN_PATH"
+          security import "$RUNNER_TEMP/signing.p12" -k "$KEYCHAIN_PATH" -P "$SIGNING_CERT_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$keychain_password" "$KEYCHAIN_PATH" >/dev/null
+          rm -f "$RUNNER_TEMP/signing.p12"
+          # codesign 靠搜尋清單找身分：把暫時的鑰匙圈加進去，並放在最前面。
+          # shellcheck disable=SC2046
+          security list-keychains -d user -s "$KEYCHAIN_PATH" $(security list-keychains -d user | tr -d '"')
+          security find-identity -p codesigning "$KEYCHAIN_PATH" | grep -q '"oh-my-clipboard Local Signing"' \
+            || { echo "::error::p12 裡沒有「oh-my-clipboard Local Signing」這個簽章身分"; exit 1; }
+
+      - name: 測試
+        run: scripts/test.sh
+
+      - name: 做 dmg
+        run: scripts/make-dmg.sh  # CI=true，自動用 --plain（套用 scripts/dmg/ 的排版範本，不用 Finder）
+
+      # 先建草稿，使用者看不到；重跑時草稿已存在就覆蓋裡面的 dmg。
+      - name: 建立草稿 Release 並上傳 dmg
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          dmg="build/oh-my-clipboard-$VERSION.dmg"
+          # 版本號帶 - 的（0.2.0-beta.1）是預先發行版。
+          if [[ "$VERSION" == *-* ]]; then prerelease=true; else prerelease=false; fi
+          state="$(gh release list --limit 200 --json tagName,isDraft --jq ".[] | select(.tagName==\"$GITHUB_REF_NAME\") | .isDraft")"
+          if [[ "$state" == "true" ]]; then
+            gh release upload "$GITHUB_REF_NAME" "$dmg" --clobber
+            gh release edit "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file "$RELEASE_NOTES" --prerelease="$prerelease"
+          else
+            gh release create "$GITHUB_REF_NAME" "$dmg" --draft --verify-tag \
+              --title "$GITHUB_REF_NAME" --notes-file "$RELEASE_NOTES" --prerelease="$prerelease"
+          fi
+
+      # 簽的就是剛上傳的那個檔案（release.sh 讀環境變數 RELEASE_NOTES）。item 存在 build/appcast-item-<版本>.xml，最後推 appcast 時使用。
+      - name: 簽 dmg、產生 appcast item
+        env:
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          # 私鑰檔只在簽章期間存在，簽完（或失敗）就刪。
+          export SPARKLE_KEY_FILE="$RUNNER_TEMP/sparkle-private-key"
+          trap 'rm -f "$SPARKLE_KEY_FILE"' EXIT
+          (umask 077; printf '%s' "$SPARKLE_PRIVATE_KEY" > "$SPARKLE_KEY_FILE")
+          scripts/release.sh
+
+      - name: 發布 Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release edit "$GITHUB_REF_NAME" --draft=false
+
+      # Release 已經公開、dmg 下載得到，appcast 才可以指向它。
+      - name: 把 appcast 推回 main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64)"
+          echo "::add-mask::${auth#AUTHORIZATION: basic }"
+          git_remote() { git -c "http.https://github.com/.extraheader=$auth" "$@"; }
+          item="build/appcast-item-$VERSION.xml"
+          for attempt in 1 2 3; do
+            git_remote fetch --no-tags origin main
+            git reset --hard -q origin/main
+            if grep -q "<sparkle:version>$VERSION</sparkle:version>" docs/appcast.xml 2>/dev/null; then
+              echo "main 的 appcast 已經有 $VERSION 了，不用再推。"
+              exit 0
+            fi
+            scripts/appcast-insert.py insert --appcast docs/appcast.xml --item "$item" --version "$VERSION"
+            xmllint --noout docs/appcast.xml
+            git add docs/appcast.xml
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "chore: appcast $VERSION"
+            if git_remote push origin HEAD:main; then
+              exit 0
+            fi
+            echo "第 $attempt 次推送失敗（main 可能剛被推進），重試。"
+            sleep $((attempt * 5))
+          done
+          echo "::error::appcast 推不上 main（試了 3 次）；Release 已經公開，補救見 CLAUDE.local.md。"
+          exit 1
+
+      # GITHUB_TOKEN 推的 commit 不會觸發其他 workflow，Pages 可能因此不重新 build；手動叫一次。
+      - name: 觸發 Pages 重新 build
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+
+      - name: 清理暫時的鑰匙圈與私鑰
+        if: always()
+        run: |
+          [[ -n "${KEYCHAIN_PATH:-}" ]] && security delete-keychain "$KEYCHAIN_PATH" 2>/dev/null || true
+          rm -f "$RUNNER_TEMP/signing.p12" "$RUNNER_TEMP/sparkle-private-key"

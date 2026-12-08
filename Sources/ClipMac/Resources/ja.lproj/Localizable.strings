@@ -1,0 +1,118 @@
+/* 日文翻譯（ja）。key 是英文原文；新增字串時每種語言都要加，LocalizationTests 會檢查。 */
+
+/* Settings › General */
+"General" = "一般";
+"Open at login" = "ログイン時に開く";
+"Allow it in System Settings › General › Login Items" = "システム設定 › 一般 › ログイン項目で許可してください";
+"Clipboard history shortcut" = "クリップボード履歴のショートカット";
+"Press a shortcut…" = "ショートカットを押してください…";
+"Press Esc to cancel" = "esc でキャンセル";
+"Restore Default" = "デフォルトに戻す";
+"Include ⌘, ⌃ or ⌥ (F1–F20 work on their own)" = "⌘、⌃、⌥ のいずれかを含めてください（F1〜F20 は単独で使えます）";
+"Sound effects" = "効果音";
+"Space" = "スペース";
+"Key code %lld" = "キーコード %lld";
+
+/* Settings › History */
+"History" = "履歴";
+"Keep history for" = "保存期間";
+"1 Day" = "1日";
+"1 Week" = "1週間";
+"1 Month" = "1か月";
+"1 Year" = "1年";
+"Forever" = "無期限";
+"Storage" = "使用状況";
+"%lld items, %@" = "%1$lld 件、%2$@";
+"Rebuild Search Index" = "検索インデックスを再構築";
+"Clear All History…" = "すべての履歴を消去…";
+"Clear all history?" = "すべての履歴を消去しますか？";
+"Clear %lld Items" = "%lld 件を消去";
+"This can’t be undone." = "この操作は取り消せません。";
+"Cancel" = "キャンセル";
+"Some items are older than the new retention period" = "新しい保存期間より古い項目があります";
+"Delete %lld items older than “%@” and apply the new retention period?" = "「%2$@」より古い %1$lld 件の項目を削除して、新しい保存期間を適用しますか？";
+"Delete and Apply" = "削除して適用";
+
+/* Settings › Privacy */
+"Privacy" = "プライバシー";
+"Don’t record what these apps copy" = "これらの App でコピーした内容は記録しません";
+"Remove" = "削除";
+"Add App…" = "App を追加…";
+"Add" = "追加";
+"Password managers (1Password, Bitwarden, LastPass…) and content marked as concealed are never recorded. Passwords copied by browser extensions may not be detected; when an extension clears the clipboard, the item just recorded is deleted too." = "パスワードマネージャ（1Password、Bitwarden、LastPass…）と機密扱いの内容は記録しません。ブラウザ機能拡張がコピーしたパスワードは検出できない場合があります。機能拡張がクリップボードを消去したときは、直前に記録した項目も削除します。";
+
+/* Settings › About and updates */
+"About" = "情報";
+"Version" = "バージョン";
+"Development build" = "開発版";
+"Check for updates automatically" = "アップデートを自動的に確認";
+"Include pre-releases" = "プレリリース版を含める";
+"Try beta versions early; they may be less stable" = "ベータ版をいち早く試せます（不安定な場合があります）";
+"Check for Updates" = "アップデートを確認";
+"Check for Updates…" = "アップデートを確認…";
+"Star on GitHub" = "GitHub でスターを付ける";
+"Report an Issue" = "問題を報告";
+"Version %@ available" = "バージョン %@ があります";
+
+/* Errors */
+"Something went wrong" = "エラーが起きました";
+"OK" = "OK";
+"%@: %@" = "%1$@：%2$@";
+"Couldn’t read the size of your history" = "履歴のサイズを読み取れませんでした";
+"Couldn’t count the items that would be deleted" = "削除される項目数を数えられませんでした";
+"Couldn’t delete old items" = "古い項目を削除できませんでした";
+"Couldn’t clear history" = "履歴を消去できませんでした";
+"Couldn’t rebuild the search index" = "検索インデックスを再構築できませんでした";
+"“%@” isn’t an app" = "「%@」は App ではありません";
+"Couldn’t turn on Open at Login" = "「ログイン時に開く」をオンにできませんでした";
+"Couldn’t turn off Open at Login" = "「ログイン時に開く」をオフにできませんでした";
+
+/* Menu bar */
+"Show Clipboard History (%@)" = "クリップボード履歴を表示（%@）";
+"Settings…" = "設定…";
+"Settings" = "設定";
+"Quit oh-my-clipboard" = "oh-my-clipboard を終了";
+"oh-my-clipboard Settings" = "oh-my-clipboard 設定";
+"Opening database…" = "データベースを開いています…";
+"%lld items in history" = "履歴に %lld 件";
+"Last saved: %@" = "最後の記録：%@";
+"The database was damaged. The old file was saved as %@." = "データベースが破損していました。古いファイルは %@ として保存しました。";
+"Couldn’t open the database: %@" = "データベースを開けませんでした：%@";
+"Couldn’t register %@. Another app may be using it (%@)." = "%1$@ を登録できませんでした。ほかの App が使用している可能性があります（%2$@）。";
+"Couldn’t register %@. Another app may be using it; try a different shortcut." = "%@ を登録できませんでした。ほかの App が使用している可能性があります。別のショートカットを試してください。";
+
+/* Shelf and cards */
+"%lld items" = "%lld 件";
+"Search, or filter with type:link, app:Safari, date:today" = "検索、または type:link、app:Safari、date:today で絞り込み";
+"Copied" = "コピーしました";
+"Copied. Press ⌘V to paste." = "コピーしました。⌘V でペーストしてください。";
+"Text" = "テキスト";
+"Rich Text" = "リッチテキスト";
+"Link" = "リンク";
+"Image" = "画像";
+"File" = "ファイル";
+"Just now" = "たった今";
+"%lld characters" = "%lld 文字";
+"%lld bytes" = "%lld バイト";
+"Unknown app" = "不明な App";
+"%lld files" = "%lld 個のファイル";
+"%@ and %lld more" = "%1$@ ほか %2$lld 件";
+"Can’t display this rich text" = "このリッチテキストは表示できません";
+"Can’t display this image" = "この画像は表示できません";
+"The file has been moved or deleted" = "ファイルは移動または削除されています";
+"Nothing to preview" = "プレビューする内容がありません";
+/* Settings › Language */
+"Language" = "言語";
+"System Default" = "システムと同じ";
+"Restart oh-my-clipboard to use the new language" = "oh-my-clipboard を再起動すると新しい言語になります";
+"Restart Now" = "今すぐ再起動";
+
+"Welcome to oh-my-clipboard" = "oh-my-clipboard へようこそ";
+"Copy as usual. When you need something you copied earlier, press %@ to bring up your history." = "いつもどおりコピーするだけ。前にコピーしたものが必要になったら、%@ で履歴を表示します。";
+"Get Started" = "はじめる";
+"Accessibility permission" = "アクセシビリティの許可";
+"Lets oh-my-clipboard paste the card you pick into the app you were using." = "許可すると、選んだカードを直前に使っていたアプリに oh-my-clipboard がペーストできます。";
+"Open System Settings" = "システム設定を開く";
+"On" = "オン";
+"Update to Version %@…" = "バージョン %@ にアップデート…";
+"Update…" = "アップデート…";

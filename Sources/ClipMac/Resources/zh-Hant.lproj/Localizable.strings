@@ -1,0 +1,118 @@
+/* 繁體中文翻譯。key 是英文原文；新增字串時兩邊都要加，LocalizationTests 會檢查。 */
+
+/* Settings › General */
+"General" = "一般";
+"Open at login" = "登入時自動啟動";
+"Allow it in System Settings › General › Login Items" = "請到系統設定 › 一般 › 登入項目允許";
+"Clipboard history shortcut" = "叫出面板的快捷鍵";
+"Press a shortcut…" = "請按下快捷鍵…";
+"Press Esc to cancel" = "按 esc 取消";
+"Restore Default" = "還原預設";
+"Include ⌘, ⌃ or ⌥ (F1–F20 work on their own)" = "要加上 ⌘、⌃ 或 ⌥（F1–F20 可以單獨使用）";
+"Sound effects" = "音效";
+"Space" = "空白鍵";
+"Key code %lld" = "鍵碼 %lld";
+
+/* Settings › History */
+"History" = "歷史";
+"Keep history for" = "保留期限";
+"1 Day" = "一天";
+"1 Week" = "一週";
+"1 Month" = "一個月";
+"1 Year" = "一年";
+"Forever" = "永久";
+"Storage" = "目前";
+"%lld items, %@" = "%1$lld 個項目，佔用 %2$@";
+"Rebuild Search Index" = "重建搜尋索引";
+"Clear All History…" = "清除所有歷史…";
+"Clear all history?" = "要清除所有歷史嗎？";
+"Clear %lld Items" = "清除 %lld 個項目";
+"This can’t be undone." = "這個動作無法復原。";
+"Cancel" = "取消";
+"Some items are older than the new retention period" = "有些項目比新的保留期限還舊";
+"Delete %lld items older than “%@” and apply the new retention period?" = "要刪除 %1$lld 個超過「%2$@」的項目，並套用新的期限嗎？";
+"Delete and Apply" = "刪除並套用";
+
+/* Settings › Privacy */
+"Privacy" = "隱私";
+"Don’t record what these apps copy" = "不記錄這些 app 複製的內容";
+"Remove" = "移除";
+"Add App…" = "加入 App…";
+"Add" = "加入";
+"Password managers (1Password, Bitwarden, LastPass…) and content marked as concealed are never recorded. Passwords copied by browser extensions may not be detected; when an extension clears the clipboard, the item just recorded is deleted too." = "密碼管理器（1Password、Bitwarden、LastPass…）與標記為機密的內容一律不記錄。瀏覽器擴充功能複製的密碼可能偵測不到；擴充功能清空剪貼簿時，會一併刪掉剛記下的那筆。";
+
+/* Settings › About and updates */
+"About" = "關於";
+"Version" = "版本";
+"Development build" = "開發版";
+"Check for updates automatically" = "自動檢查更新";
+"Include pre-releases" = "包含預先發行版本";
+"Try beta versions early; they may be less stable" = "搶先試用測試版，可能不太穩定";
+"Check for Updates" = "檢查更新";
+"Check for Updates…" = "檢查更新…";
+"Star on GitHub" = "在 GitHub 上給顆星";
+"Report an Issue" = "回報問題";
+"Version %@ available" = "有新版本 %@";
+
+/* Errors */
+"Something went wrong" = "發生錯誤";
+"OK" = "好";
+"%@: %@" = "%1$@：%2$@";
+"Couldn’t read the size of your history" = "讀不到歷史資料的大小";
+"Couldn’t count the items that would be deleted" = "算不出有多少項目會被刪掉";
+"Couldn’t delete old items" = "刪除舊項目失敗";
+"Couldn’t clear history" = "清除歷史失敗";
+"Couldn’t rebuild the search index" = "重建搜尋索引失敗";
+"“%@” isn’t an app" = "「%@」不是 app";
+"Couldn’t turn on Open at Login" = "無法設定登入時自動啟動";
+"Couldn’t turn off Open at Login" = "無法取消登入時自動啟動";
+
+/* Menu bar */
+"Show Clipboard History (%@)" = "顯示剪貼簿歷史（%@）";
+"Settings…" = "設定…";
+"Settings" = "設定";
+"Quit oh-my-clipboard" = "結束 oh-my-clipboard";
+"oh-my-clipboard Settings" = "oh-my-clipboard 設定";
+"Opening database…" = "正在開啟資料庫…";
+"%lld items in history" = "已記錄 %lld 筆";
+"Last saved: %@" = "上次記錄：%@";
+"The database was damaged. The old file was saved as %@." = "資料庫損毀，舊檔已另存為 %@";
+"Couldn’t open the database: %@" = "無法開啟資料庫：%@";
+"Couldn’t register %@. Another app may be using it (%@)." = "無法註冊快捷鍵 %1$@：可能被其他 app 佔用（%2$@）";
+"Couldn’t register %@. Another app may be using it; try a different shortcut." = "無法註冊 %@，可能被其他 app 佔用，請換一組";
+
+/* Shelf and cards */
+"%lld items" = "%lld 個項目";
+"Search, or filter with type:link, app:Safari, date:today" = "搜尋，或輸入 type:link、app:Safari、date:today";
+"Copied" = "已複製";
+"Copied. Press ⌘V to paste." = "已複製，請手動按 ⌘V";
+"Text" = "文字";
+"Rich Text" = "格式文字";
+"Link" = "連結";
+"Image" = "圖片";
+"File" = "檔案";
+"Just now" = "剛剛";
+"%lld characters" = "%lld 字";
+"%lld bytes" = "%lld 位元組";
+"Unknown app" = "未知的 app";
+"%lld files" = "%lld 個檔案";
+"%@ and %lld more" = "%1$@ 及另外 %2$lld 個檔案";
+"Can’t display this rich text" = "無法顯示這段格式文字";
+"Can’t display this image" = "無法顯示這張圖片";
+"The file has been moved or deleted" = "檔案已移動或刪除";
+"Nothing to preview" = "沒有可以預覽的內容";
+/* Settings › Language */
+"Language" = "語言";
+"System Default" = "跟隨系統";
+"Restart oh-my-clipboard to use the new language" = "重新啟動 oh-my-clipboard 後換成新的語言";
+"Restart Now" = "立即重新啟動";
+
+"Welcome to oh-my-clipboard" = "歡迎使用 oh-my-clipboard";
+"Copy as usual. When you need something you copied earlier, press %@ to bring up your history." = "照常複製就好。需要之前複製過的東西時，按 %@ 叫出剪貼簿歷史。";
+"Get Started" = "開始使用";
+"Accessibility permission" = "輔助使用權限";
+"Lets oh-my-clipboard paste the card you pick into the app you were using." = "開啟後，oh-my-clipboard 才能把選好的卡片直接貼進你剛才在用的 app。";
+"Open System Settings" = "打開系統設定";
+"On" = "已開啟";
+"Update to Version %@…" = "更新到 %@ 版…";
+"Update…" = "更新…";

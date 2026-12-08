@@ -1,0 +1,5 @@
+# GitHub 託管的 macOS 27 映像（label: xcode-27）還沒收進 actionlint 內建的 label 清單。
+self-hosted-runner:
+  labels:
+    - xcode-27
+    - xcode-27-xlarge

@@ -1,0 +1,118 @@
+/* 韓文翻譯（ko）。key 是英文原文；新增字串時每種語言都要加，LocalizationTests 會檢查。 */
+
+/* Settings › General */
+"General" = "일반";
+"Open at login" = "로그인 시 열기";
+"Allow it in System Settings › General › Login Items" = "시스템 설정 › 일반 › 로그인 항목에서 허용하세요";
+"Clipboard history shortcut" = "클립보드 기록 단축키";
+"Press a shortcut…" = "단축키를 누르세요…";
+"Press Esc to cancel" = "esc를 눌러 취소";
+"Restore Default" = "기본값으로 복원";
+"Include ⌘, ⌃ or ⌥ (F1–F20 work on their own)" = "⌘, ⌃ 또는 ⌥를 포함하세요(F1–F20은 단독으로 사용 가능)";
+"Sound effects" = "효과음";
+"Space" = "스페이스";
+"Key code %lld" = "키 코드 %lld";
+
+/* Settings › History */
+"History" = "기록";
+"Keep history for" = "보관 기간";
+"1 Day" = "1일";
+"1 Week" = "1주";
+"1 Month" = "1개월";
+"1 Year" = "1년";
+"Forever" = "영구";
+"Storage" = "저장 공간";
+"%lld items, %@" = "항목 %1$lld개, %2$@";
+"Rebuild Search Index" = "검색 색인 재구축";
+"Clear All History…" = "모든 기록 지우기…";
+"Clear all history?" = "모든 기록을 지울까요?";
+"Clear %lld Items" = "항목 %lld개 지우기";
+"This can’t be undone." = "이 작업은 되돌릴 수 없습니다.";
+"Cancel" = "취소";
+"Some items are older than the new retention period" = "새 보관 기간보다 오래된 항목이 있습니다";
+"Delete %lld items older than “%@” and apply the new retention period?" = "“%2$@”보다 오래된 항목 %1$lld개를 삭제하고 새 보관 기간을 적용할까요?";
+"Delete and Apply" = "삭제 후 적용";
+
+/* Settings › Privacy */
+"Privacy" = "개인정보 보호";
+"Don’t record what these apps copy" = "이 앱에서 복사한 내용은 기록하지 않음";
+"Remove" = "제거";
+"Add App…" = "앱 추가…";
+"Add" = "추가";
+"Password managers (1Password, Bitwarden, LastPass…) and content marked as concealed are never recorded. Passwords copied by browser extensions may not be detected; when an extension clears the clipboard, the item just recorded is deleted too." = "암호 관리자(1Password, Bitwarden, LastPass…)와 기밀로 표시된 내용은 기록하지 않습니다. 브라우저 확장 프로그램이 복사한 암호는 감지되지 않을 수 있으며, 확장 프로그램이 클립보드를 지우면 방금 기록한 항목도 함께 삭제됩니다.";
+
+/* Settings › About and updates */
+"About" = "정보";
+"Version" = "버전";
+"Development build" = "개발 빌드";
+"Check for updates automatically" = "자동으로 업데이트 확인";
+"Include pre-releases" = "사전 출시 버전 포함";
+"Try beta versions early; they may be less stable" = "베타 버전을 먼저 사용해 봅니다. 덜 안정적일 수 있습니다";
+"Check for Updates" = "업데이트 확인";
+"Check for Updates…" = "업데이트 확인…";
+"Star on GitHub" = "GitHub에서 별표 주기";
+"Report an Issue" = "문제 신고";
+"Version %@ available" = "버전 %@ 사용 가능";
+
+/* Errors */
+"Something went wrong" = "문제가 발생했습니다";
+"OK" = "확인";
+"%@: %@" = "%1$@: %2$@";
+"Couldn’t read the size of your history" = "기록 크기를 읽을 수 없습니다";
+"Couldn’t count the items that would be deleted" = "삭제될 항목 수를 셀 수 없습니다";
+"Couldn’t delete old items" = "오래된 항목을 삭제할 수 없습니다";
+"Couldn’t clear history" = "기록을 지울 수 없습니다";
+"Couldn’t rebuild the search index" = "검색 색인을 재구축할 수 없습니다";
+"“%@” isn’t an app" = "“%@”은(는) 앱이 아닙니다";
+"Couldn’t turn on Open at Login" = "로그인 시 열기를 켤 수 없습니다";
+"Couldn’t turn off Open at Login" = "로그인 시 열기를 끌 수 없습니다";
+
+/* Menu bar */
+"Show Clipboard History (%@)" = "클립보드 기록 보기(%@)";
+"Settings…" = "설정…";
+"Settings" = "설정";
+"Quit oh-my-clipboard" = "oh-my-clipboard 종료";
+"oh-my-clipboard Settings" = "oh-my-clipboard 설정";
+"Opening database…" = "데이터베이스 여는 중…";
+"%lld items in history" = "기록에 항목 %lld개";
+"Last saved: %@" = "마지막 기록: %@";
+"The database was damaged. The old file was saved as %@." = "데이터베이스가 손상되었습니다. 이전 파일은 %@(으)로 저장했습니다.";
+"Couldn’t open the database: %@" = "데이터베이스를 열 수 없습니다: %@";
+"Couldn’t register %@. Another app may be using it (%@)." = "%1$@을(를) 등록할 수 없습니다. 다른 앱에서 사용 중일 수 있습니다(%2$@).";
+"Couldn’t register %@. Another app may be using it; try a different shortcut." = "%@을(를) 등록할 수 없습니다. 다른 앱에서 사용 중일 수 있으니 다른 단축키를 사용해 보세요.";
+
+/* Shelf and cards */
+"%lld items" = "항목 %lld개";
+"Search, or filter with type:link, app:Safari, date:today" = "검색하거나 type:link, app:Safari, date:today로 필터링";
+"Copied" = "복사됨";
+"Copied. Press ⌘V to paste." = "복사되었습니다. ⌘V를 눌러 붙여넣으세요.";
+"Text" = "텍스트";
+"Rich Text" = "서식 있는 텍스트";
+"Link" = "링크";
+"Image" = "이미지";
+"File" = "파일";
+"Just now" = "방금";
+"%lld characters" = "%lld자";
+"%lld bytes" = "%lld바이트";
+"Unknown app" = "알 수 없는 앱";
+"%lld files" = "파일 %lld개";
+"%@ and %lld more" = "%1$@ 외 %2$lld개";
+"Can’t display this rich text" = "이 서식 있는 텍스트를 표시할 수 없습니다";
+"Can’t display this image" = "이 이미지를 표시할 수 없습니다";
+"The file has been moved or deleted" = "파일이 이동되었거나 삭제되었습니다";
+"Nothing to preview" = "미리 볼 내용이 없습니다";
+/* Settings › Language */
+"Language" = "언어";
+"System Default" = "시스템 기본값";
+"Restart oh-my-clipboard to use the new language" = "oh-my-clipboard를 다시 시작하면 새 언어가 적용됩니다";
+"Restart Now" = "지금 다시 시작";
+
+"Welcome to oh-my-clipboard" = "oh-my-clipboard에 오신 것을 환영합니다";
+"Copy as usual. When you need something you copied earlier, press %@ to bring up your history." = "평소처럼 복사하세요. 예전에 복사한 내용이 필요하면 %@ 키로 기록을 불러오세요.";
+"Get Started" = "시작하기";
+"Accessibility permission" = "손쉬운 사용 권한";
+"Lets oh-my-clipboard paste the card you pick into the app you were using." = "켜면 oh-my-clipboard가 고른 카드를 방금 사용하던 앱에 붙여넣을 수 있습니다.";
+"Open System Settings" = "시스템 설정 열기";
+"On" = "켜짐";
+"Update to Version %@…" = "버전 %@(으)로 업데이트…";
+"Update…" = "업데이트…";

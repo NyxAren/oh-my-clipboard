@@ -1,0 +1,118 @@
+/* 德文翻譯（de）。key 是英文原文；新增字串時每種語言都要加，LocalizationTests 會檢查。 */
+
+/* Settings › General */
+"General" = "Allgemein";
+"Open at login" = "Beim Anmelden öffnen";
+"Allow it in System Settings › General › Login Items" = "Erlaube es unter Systemeinstellungen › Allgemein › Anmeldeobjekte";
+"Clipboard history shortcut" = "Kurzbefehl für den Verlauf";
+"Press a shortcut…" = "Kurzbefehl drücken …";
+"Press Esc to cancel" = "Mit Esc abbrechen";
+"Restore Default" = "Standard wiederherstellen";
+"Include ⌘, ⌃ or ⌥ (F1–F20 work on their own)" = "Mit ⌘, ⌃ oder ⌥ kombinieren (F1–F20 gehen auch allein)";
+"Sound effects" = "Toneffekte";
+"Space" = "Leertaste";
+"Key code %lld" = "Tastencode %lld";
+
+/* Settings › History */
+"History" = "Verlauf";
+"Keep history for" = "Verlauf behalten";
+"1 Day" = "1 Tag";
+"1 Week" = "1 Woche";
+"1 Month" = "1 Monat";
+"1 Year" = "1 Jahr";
+"Forever" = "Unbegrenzt";
+"Storage" = "Speicher";
+"%lld items, %@" = "%1$lld Einträge, %2$@";
+"Rebuild Search Index" = "Suchindex neu aufbauen";
+"Clear All History…" = "Gesamten Verlauf löschen …";
+"Clear all history?" = "Gesamten Verlauf löschen?";
+"Clear %lld Items" = "%lld Einträge löschen";
+"This can’t be undone." = "Dies kann nicht widerrufen werden.";
+"Cancel" = "Abbrechen";
+"Some items are older than the new retention period" = "Einige Einträge sind älter als die neue Aufbewahrungsdauer";
+"Delete %lld items older than “%@” and apply the new retention period?" = "%1$lld Einträge älter als „%2$@“ löschen und die neue Aufbewahrungsdauer anwenden?";
+"Delete and Apply" = "Löschen und anwenden";
+
+/* Settings › Privacy */
+"Privacy" = "Datenschutz";
+"Don’t record what these apps copy" = "Was diese Apps kopieren, wird nicht aufgezeichnet";
+"Remove" = "Entfernen";
+"Add App…" = "App hinzufügen …";
+"Add" = "Hinzufügen";
+"Password managers (1Password, Bitwarden, LastPass…) and content marked as concealed are never recorded. Passwords copied by browser extensions may not be detected; when an extension clears the clipboard, the item just recorded is deleted too." = "Passwortmanager (1Password, Bitwarden, LastPass …) und als vertraulich markierte Inhalte werden nie aufgezeichnet. Von Browser-Erweiterungen kopierte Passwörter werden eventuell nicht erkannt; leert eine Erweiterung die Zwischenablage, wird der gerade aufgezeichnete Eintrag ebenfalls gelöscht.";
+
+/* Settings › About and updates */
+"About" = "Über";
+"Version" = "Version";
+"Development build" = "Entwicklerversion";
+"Check for updates automatically" = "Automatisch nach Updates suchen";
+"Include pre-releases" = "Vorabversionen einbeziehen";
+"Try beta versions early; they may be less stable" = "Betaversionen früher testen; sie können weniger stabil sein";
+"Check for Updates" = "Nach Updates suchen";
+"Check for Updates…" = "Nach Updates suchen …";
+"Star on GitHub" = "Auf GitHub einen Stern geben";
+"Report an Issue" = "Problem melden";
+"Version %@ available" = "Version %@ verfügbar";
+
+/* Errors */
+"Something went wrong" = "Ein Fehler ist aufgetreten";
+"OK" = "OK";
+"%@: %@" = "%1$@: %2$@";
+"Couldn’t read the size of your history" = "Größe des Verlaufs nicht lesbar";
+"Couldn’t count the items that would be deleted" = "Zu löschende Einträge konnten nicht gezählt werden";
+"Couldn’t delete old items" = "Alte Einträge konnten nicht gelöscht werden";
+"Couldn’t clear history" = "Verlauf konnte nicht gelöscht werden";
+"Couldn’t rebuild the search index" = "Suchindex konnte nicht neu aufgebaut werden";
+"“%@” isn’t an app" = "„%@“ ist keine App";
+"Couldn’t turn on Open at Login" = "„Beim Anmelden öffnen“ konnte nicht aktiviert werden";
+"Couldn’t turn off Open at Login" = "„Beim Anmelden öffnen“ konnte nicht deaktiviert werden";
+
+/* Menu bar */
+"Show Clipboard History (%@)" = "Verlauf der Zwischenablage zeigen (%@)";
+"Settings…" = "Einstellungen …";
+"Settings" = "Einstellungen";
+"Quit oh-my-clipboard" = "oh-my-clipboard beenden";
+"oh-my-clipboard Settings" = "oh-my-clipboard – Einstellungen";
+"Opening database…" = "Datenbank wird geöffnet …";
+"%lld items in history" = "%lld Einträge im Verlauf";
+"Last saved: %@" = "Zuletzt gespeichert: %@";
+"The database was damaged. The old file was saved as %@." = "Die Datenbank war beschädigt. Die alte Datei wurde als %@ gesichert.";
+"Couldn’t open the database: %@" = "Datenbank konnte nicht geöffnet werden: %@";
+"Couldn’t register %@. Another app may be using it (%@)." = "%1$@ konnte nicht registriert werden. Eventuell verwendet ihn eine andere App (%2$@).";
+"Couldn’t register %@. Another app may be using it; try a different shortcut." = "%@ konnte nicht registriert werden. Eventuell verwendet ihn eine andere App; probiere einen anderen Kurzbefehl.";
+
+/* Shelf and cards */
+"%lld items" = "%lld Einträge";
+"Search, or filter with type:link, app:Safari, date:today" = "Suchen oder filtern mit type:link, app:Safari, date:today";
+"Copied" = "Kopiert";
+"Copied. Press ⌘V to paste." = "Kopiert. Mit ⌘V einsetzen.";
+"Text" = "Text";
+"Rich Text" = "Formatierter Text";
+"Link" = "Link";
+"Image" = "Bild";
+"File" = "Datei";
+"Just now" = "Gerade eben";
+"%lld characters" = "%lld Zeichen";
+"%lld bytes" = "%lld Byte";
+"Unknown app" = "Unbekannte App";
+"%lld files" = "%lld Dateien";
+"%@ and %lld more" = "%1$@ und %2$lld weitere";
+"Can’t display this rich text" = "Dieser formatierte Text kann nicht angezeigt werden";
+"Can’t display this image" = "Dieses Bild kann nicht angezeigt werden";
+"The file has been moved or deleted" = "Die Datei wurde verschoben oder gelöscht";
+"Nothing to preview" = "Nichts zur Vorschau";
+/* Settings › Language */
+"Language" = "Sprache";
+"System Default" = "Wie System";
+"Restart oh-my-clipboard to use the new language" = "Starte oh-my-clipboard neu, um die neue Sprache zu verwenden";
+"Restart Now" = "Jetzt neu starten";
+
+"Welcome to oh-my-clipboard" = "Willkommen bei oh-my-clipboard";
+"Copy as usual. When you need something you copied earlier, press %@ to bring up your history." = "Kopiere wie gewohnt. Wenn du etwas von früher brauchst, drücke %@, um den Verlauf anzuzeigen.";
+"Get Started" = "Los geht’s";
+"Accessibility permission" = "Bedienungshilfen-Berechtigung";
+"Lets oh-my-clipboard paste the card you pick into the app you were using." = "Damit kann oh-my-clipboard die gewählte Karte in die App einfügen, die du gerade benutzt hast.";
+"Open System Settings" = "Systemeinstellungen öffnen";
+"On" = "Aktiv";
+"Update to Version %@…" = "Auf Version %@ aktualisieren …";
+"Update…" = "Aktualisieren …";

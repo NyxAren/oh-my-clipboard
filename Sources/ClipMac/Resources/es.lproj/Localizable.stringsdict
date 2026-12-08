@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- 西班牙文的單複數；沒列在這裡的字串用 Localizable.strings。 -->
+<plist version="1.0">
+<dict>
+	<key>%lld items</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key><string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key><string>lld</string>
+			<key>one</key><string>%lld elemento</string>
+			<key>other</key><string>%lld elementos</string>
+		</dict>
+	</dict>
+	<key>%lld items, %@</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key><string>%1$#@n@, %2$@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key><string>lld</string>
+			<key>one</key><string>%lld elemento</string>
+			<key>other</key><string>%lld elementos</string>
+		</dict>
+	</dict>
+	<key>%lld items in history</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key><string>%#@n@ en el historial</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key><string>lld</string>
+			<key>one</key><string>%lld elemento</string>
+			<key>other</key><string>%lld elementos</string>
+		</dict>
+	</dict>
+	<key>Clear %lld Items</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key><string>Borrar %#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key><string>lld</string>
+			<key>one</key><string>%lld elemento</string>
+			<key>other</key><string>%lld elementos</string>
+		</dict>
+	</dict>
+	<key>Delete %lld items older than “%@” and apply the new retention period?</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key><string>¿Eliminar %1$#@n@ que “%2$@” y aplicar el nuevo período de conservación?</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key><string>lld</string>
+			<key>one</key><string>%lld elemento más antiguo</string>
+			<key>other</key><string>%lld elementos más antiguos</string>
+		</dict>
+	</dict>
+	<key>%lld characters</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key><string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key><string>lld</string>
+			<key>one</key><string>%lld carácter</string>
+			<key>other</key><string>%lld caracteres</string>
+		</dict>
+	</dict>
+	<key>%lld bytes</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key><string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key><string>lld</string>
+			<key>one</key><string>%lld byte</string>
+			<key>other</key><string>%lld bytes</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

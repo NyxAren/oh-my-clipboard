@@ -1,0 +1,1194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>oh-my-clipboard</title>
+<meta name="description" content="A lightweight, free and open-source clipboard manager for macOS. Press ⇧⌘V to bring back anything you copied.">
+<link rel="icon" href="logo.png">
+<meta property="og:title" content="oh-my-clipboard">
+<meta property="og:description" content="A lightweight, free and open-source clipboard manager for macOS.">
+<meta property="og:image" content="shots/shelf-en-light.jpg">
+<style>
+/* 不載入任何外部資源：字體用系統字，沒有追蹤。 */
+:root {
+  --bg: #ffffff;
+  --band: #f5f5f7;
+  --text: #1d1d1f;
+  --muted: #6e6e73;
+  --rule: #e3e3e8;
+  --accent: #0a6cff;
+  --fill: #0a6cff;
+  --key-face: #fbfbfd;
+  --key-edge: #c9c9cf;
+  --desk: linear-gradient(120deg, #6c63ee 0%, #5d8fe6 52%, #5ec4da 100%);
+  --glass: rgba(255, 255, 255, 0.6);
+  --glass-edge: rgba(255, 255, 255, 0.7);
+  --window: rgba(255, 255, 255, 0.94);
+  --card: #ffffff;
+  --nav: rgba(255, 255, 255, 0.78);
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161618;
+    --band: #1e1e21;
+    --text: #f2f2f4;
+    --muted: #9a9aa1;
+    --rule: #2e2e33;
+    --accent: #4c9bff;
+    --fill: #1a73f0;
+    --key-face: #2a2a2e;
+    --key-edge: #46464c;
+    --desk: linear-gradient(120deg, #3a3487 0%, #2f4f8c 52%, #2b6d7d 100%);
+    --glass: rgba(40, 40, 46, 0.62);
+    --glass-edge: rgba(255, 255, 255, 0.12);
+    --window: rgba(36, 36, 40, 0.95);
+    --card: #262629;
+    --nav: rgba(22, 22, 24, 0.78);
+  }
+}
+
+* { box-sizing: border-box; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 72px; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 17px/1.55 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "PingFang TC", "Noto Sans TC", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+code { font: 0.9em ui-monospace, "SF Mono", Menlo, monospace; background: rgba(127, 127, 140, 0.14); padding: 0.1em 0.35em; border-radius: 5px; }
+
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+/* 頂列：固定在上方 */
+.top {
+  position: sticky; top: 0; z-index: 10;
+  background: var(--nav);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  backdrop-filter: blur(20px) saturate(1.6);
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.2s;
+}
+.top.scrolled { border-bottom-color: var(--rule); }
+.top .wrap { display: flex; align-items: center; gap: 28px; height: 60px; }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 600; font-size: 17px; }
+.brand, .top .right a { white-space: nowrap; }
+.brand:hover { text-decoration: none; }
+.brand img { width: 32px; height: 32px; }
+.app-icon { display: block; filter: drop-shadow(0 10px 18px rgba(40, 30, 110, 0.28)); }
+.hero .app-icon { width: 104px; height: 104px; margin: 0 0 18px -10px; }
+.get .app-icon { width: 96px; height: 96px; margin: 0 auto 12px; }
+.top nav { display: flex; gap: 22px; font-size: 14px; }
+.top nav a, .top .lang { color: var(--muted); }
+.top nav a:hover, .top .lang:hover { color: var(--text); text-decoration: none; }
+.top .right { margin-left: auto; display: flex; align-items: center; gap: 18px; font-size: 14px; }
+.pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--fill); color: #fff;
+  font-weight: 600;
+  padding: 12px 22px;
+  border-radius: 999px;
+}
+.pill:hover { text-decoration: none; filter: brightness(1.08); }
+.pill.small { padding: 6px 14px; font-size: 14px; }
+.pill.ghost { background: transparent; color: var(--text); box-shadow: inset 0 0 0 1.5px var(--rule); }
+.pill.ghost:hover { box-shadow: inset 0 0 0 1.5px var(--muted); filter: none; }
+.pill svg { width: 16px; height: 16px; fill: currentColor; }
+
+/* 鍵帽 */
+kbd {
+  display: inline-block;
+  min-width: 1.9em;
+  padding: 0.1em 0.45em;
+  font: inherit;
+  font-size: 0.86em;
+  font-weight: 500;
+  text-align: center;
+  color: var(--text);
+  background: var(--key-face);
+  border: 1px solid var(--key-edge);
+  border-bottom-width: 3px;
+  border-radius: 7px;
+  line-height: 1.5;
+  vertical-align: 0.06em;
+}
+
+/* 開場 */
+.hero { padding-top: 64px; }
+.hero-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 56px; align-items: end; }
+h1 {
+  font-size: clamp(44px, 6.4vw, 78px);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  font-weight: 700;
+  margin: 0;
+}
+html[lang="zh-Hant"] h1 { letter-spacing: -0.01em; line-height: 1.12; }
+.lede { font-size: 19px; line-height: 1.55; color: var(--muted); margin: 0 0 24px; }
+.lede strong { color: var(--text); font-weight: 600; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.meta { margin: 14px 0 0; color: var(--muted); font-size: 14px; }
+
+/* 模擬的桌面：筆記視窗 + 面板 */
+.stage {
+  position: relative;
+  margin-top: 44px;
+  height: 500px;
+  border-radius: 22px;
+  overflow: hidden;
+  background: var(--desk);
+  isolation: isolate;
+}
+.try {
+  position: absolute;
+  top: 18px; right: 70px;
+  margin: 0;
+  display: flex; align-items: center; gap: 4px;
+  min-height: 40px;
+  padding: 6px 8px 6px 14px;
+  border-radius: 999px;
+  background: rgba(24, 24, 40, 0.42);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  font-size: 14px;
+  color: #fff;
+}
+.try kbd, .skey kbd { color: #1d1d1f; background: #fbfbfd; border-color: #c9c9cf; transition: transform 0.08s, background-color 0.08s, border-bottom-width 0.08s; }
+.try kbd.down { transform: translateY(2px); border-bottom-width: 1px; background: #dfe9ff; }
+.try span { margin-left: 8px; padding-right: 6px; }
+.pause {
+  position: absolute;
+  top: 18px; right: 22px;
+  z-index: 2;
+  width: 40px; height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(24, 24, 40, 0.42);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: #fff;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.pause svg { width: 14px; height: 14px; fill: currentColor; }
+.note {
+  position: absolute;
+  top: 56px; left: 40px;
+  width: min(440px, calc(100% - 80px));
+  height: 200px;
+  background: var(--window);
+  border-radius: 12px;
+  box-shadow: 0 18px 50px rgba(20, 20, 40, 0.28), 0 0 0 0.5px rgba(0, 0, 0, 0.18);
+  display: flex;
+  flex-direction: column;
+}
+.bar { display: flex; align-items: center; gap: 7px; padding: 11px 14px; font-size: 13px; color: var(--muted); }
+.bar i { width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; flex: none; }
+.bar i:nth-child(2) { background: #febc2e; }
+.bar i:nth-child(3) { background: #28c840; }
+.bar span { margin-left: 10px; }
+.note textarea {
+  flex: 1;
+  margin: 0;
+  border: 0;
+  resize: none;
+  background: transparent;
+  color: var(--text);
+  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif;
+  padding: 2px 18px 14px;
+  overflow: hidden;
+}
+.note textarea:focus { outline: none; }
+
+.shelf {
+  position: absolute;
+  left: 16px; right: 16px; bottom: 16px;
+  padding: 12px 0 14px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(28px) saturate(1.6);
+  backdrop-filter: blur(28px) saturate(1.6);
+  border: 1px solid var(--glass-edge);
+  border-radius: 24px;
+  box-shadow: 0 20px 60px rgba(20, 20, 50, 0.25);
+  transform: translateY(0);
+  transition: transform 0.38s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.25s;
+}
+.shelf[hidden] { display: block; transform: translateY(calc(100% + 24px)); opacity: 0; pointer-events: none; }
+.shelf-head { display: flex; align-items: center; gap: 12px; padding: 0 20px 10px; }
+.search {
+  flex: 1;
+  max-width: 340px;
+  margin: 0 auto;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(127, 127, 140, 0.16);
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.count { position: absolute; right: 22px; top: 15px; font-size: 13px; color: var(--muted); }
+.cards {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  padding: 6px 20px 8px;
+  scrollbar-width: none;
+}
+.cards::-webkit-scrollbar { display: none; }
+.card {
+  flex: 0 0 196px;
+  height: 196px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 13px;
+  background: var(--card);
+  color: var(--text);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  overflow: hidden;
+  outline: 3px solid transparent;
+  outline-offset: 3px;
+  transition: outline-color 0.12s;
+}
+.card[aria-selected="true"] { outline-color: var(--accent); }
+.band { padding: 8px 12px 9px; color: #fff; line-height: 1.25; }
+.band b { display: block; font-size: 14px; font-weight: 600; }
+.band small { font-size: 11.5px; opacity: 0.88; }
+.body {
+  flex: 1;
+  padding: 10px 12px 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 6;
+  -webkit-box-orient: vertical;
+}
+.body.mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 11.5px; }
+.body.image { margin: 0; padding: 0; background: linear-gradient(160deg, #ff8a5c, #e8467c 55%, #8f3fd6); }
+.body.file { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--muted); }
+.body.file svg { width: 38px; height: 46px; }
+.body .host { font-weight: 600; font-size: 14px; display: block; margin-bottom: 4px; }
+.body.link { word-break: break-all; }
+.foot { display: flex; justify-content: space-between; padding: 8px 12px 9px; font-size: 11px; color: var(--muted); }
+.toast {
+  position: absolute;
+  left: 50%; top: 290px;
+  transform: translateX(-50%);
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(30, 30, 34, 0.86);
+  color: #fff;
+  font-size: 14px;
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.toast.show { opacity: 1; }
+
+/* 段落 */
+section.part { padding-top: 112px; }
+section.band-bg { background: var(--band); margin-top: 112px; padding-top: 88px; padding-bottom: 96px; }
+section.band-bg + section.part { padding-top: 96px; }
+h2 { font-size: clamp(30px, 4vw, 42px); letter-spacing: -0.025em; line-height: 1.12; margin: 0 0 14px; font-weight: 700; }
+h3 { font-size: 24px; letter-spacing: -0.015em; line-height: 1.2; margin: 0 0 10px; font-weight: 700; }
+.intro { font-size: 19px; color: var(--muted); max-width: 36em; margin: 0 0 48px; }
+
+/* 三個步驟 */
+.how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin: 0; padding: 0; list-style: none; counter-reset: how; }
+.how li { counter-increment: how; border-top: 2px solid var(--text); padding-top: 18px; }
+.how li::before { content: counter(how); display: block; font-size: 15px; font-weight: 700; color: var(--muted); margin-bottom: 18px; }
+.how .keys-row { display: flex; gap: 6px; font-size: 22px; margin-bottom: 18px; min-height: 44px; align-items: center; }
+.how b { display: block; font-size: 19px; margin-bottom: 6px; }
+.how p { margin: 0; color: var(--muted); }
+
+/* 功能展示：文字和小動畫左右交錯 */
+.show { display: grid; grid-template-columns: 1fr 1.25fr; gap: 64px; align-items: center; margin-top: 88px; }
+.show:first-of-type { margin-top: 0; }
+.show.flip { grid-template-columns: 1.25fr 1fr; }
+.show.flip .text { order: 2; }
+.show p { color: var(--muted); margin: 0 0 16px; font-size: 17px; }
+.show .hint { color: var(--muted); font-size: 14px; margin: 0; }
+
+.scene {
+  container-type: inline-size;
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: 22px;
+  overflow: hidden;
+  background: var(--desk);
+  isolation: isolate;
+}
+.skey {
+  position: absolute; top: 14px; right: 14px; z-index: 3;
+  display: flex; align-items: center; gap: 4px;
+  padding: 5px 7px 5px 12px;
+  border-radius: 999px;
+  background: rgba(24, 24, 40, 0.42);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: #fff; font-size: 13px;
+}
+.skey span { margin-left: 6px; padding-right: 4px; }
+.mshelf {
+  position: absolute; left: 4cqw; right: 4cqw; bottom: 4cqw;
+}
+.mshelf.middle { bottom: auto; top: 50%; transform: translateY(-50%); }
+.mshelf {
+  padding: 2.4cqw 0 2cqw;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  backdrop-filter: blur(24px) saturate(1.6);
+  border: 1px solid var(--glass-edge);
+  border-radius: 4.4cqw;
+  box-shadow: 0 3cqw 8cqw rgba(20, 20, 50, 0.25);
+}
+.msearch {
+  display: flex; align-items: center;
+  width: 54cqw; height: 5.6cqw; margin: 0 auto 1.6cqw; padding: 0 2.2cqw;
+  border-radius: 99px; background: rgba(127, 127, 140, 0.16);
+  font-size: 2.5cqw; color: var(--muted); white-space: nowrap; overflow: hidden;
+}
+.msearch .typed { color: var(--text); font-family: ui-monospace, "SF Mono", Menlo, monospace; display: inline-block; overflow: hidden; vertical-align: bottom; width: 9ch; }
+.msearch .caret { width: 1.5px; height: 3cqw; background: var(--accent); margin-left: 1px; }
+.mcards { display: flex; padding: 1.4cqw 3.4cqw; overflow: hidden; }
+.mc {
+  flex: 0 0 20cqw; min-width: 0; height: 23cqw; margin-right: 2.4cqw;
+  display: flex; flex-direction: column;
+  border-radius: 2.4cqw; background: var(--card); color: var(--text);
+  box-shadow: 0 0.4cqw 1.6cqw rgba(0, 0, 0, 0.14);
+  overflow: hidden; white-space: normal;
+  outline: 0.6cqw solid transparent; outline-offset: 0.6cqw;
+}
+.mc.sel { outline-color: var(--accent); }
+.mc .mb { background: var(--c); color: #fff; padding: 1.3cqw 1.8cqw 1.4cqw; line-height: 1.2; white-space: nowrap; }
+.mc .mb b { display: block; font-size: 2.2cqw; }
+.mc .mb small { font-size: 1.7cqw; opacity: 0.88; }
+.mc .mt { flex: 1; padding: 1.6cqw 1.8cqw; font-size: 1.85cqw; line-height: 1.45; overflow: hidden; }
+.mc .mt.img { padding: 0; background: linear-gradient(160deg, #ff8a5c, #e8467c 55%, #8f3fd6); }
+.mc .mt strong { display: block; font-size: 2.2cqw; margin-bottom: 0.4cqw; }
+.mc .mt.link { word-break: break-all; }
+.mc .mt.link strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; word-break: normal; }
+
+/* 動畫一：邊打邊篩選。沒在播的時候停在篩選完的畫面。 */
+.scene .drop { flex-basis: 0; margin-right: 0; opacity: 0; }
+.scene.on .typed { animation: typing 8s steps(9, end) infinite; }
+.scene.on .drop { animation: collapse 8s ease-in-out infinite; }
+@keyframes typing { 0%, 14% { width: 0; } 36%, 90% { width: 9ch; } 96%, 100% { width: 0; } }
+@keyframes collapse {
+  0%, 40% { flex-basis: 20cqw; margin-right: 2.4cqw; opacity: 1; }
+  50%, 90% { flex-basis: 0; margin-right: 0; opacity: 0; }
+  97%, 100% { flex-basis: 20cqw; margin-right: 2.4cqw; opacity: 1; }
+}
+
+/* 動畫二：空白鍵預覽 */
+.preview {
+  position: absolute; left: 50%; top: 5cqw; z-index: 2;
+  width: 56cqw; height: 31cqw;
+  transform: translateX(-50%);
+  border-radius: 3cqw; background: var(--window);
+  box-shadow: 0 3cqw 9cqw rgba(20, 20, 50, 0.35), 0 0 0 0.5px rgba(0, 0, 0, 0.15);
+  overflow: hidden;
+}
+.preview .mb { background: #c9a93a; color: #fff; padding: 1.6cqw 2.4cqw; font-size: 2.4cqw; font-weight: 600; }
+.preview p { margin: 0; padding: 2.2cqw 2.4cqw; font-size: 2.3cqw; line-height: 1.55; color: var(--text); white-space: pre-line; }
+.scene.on .preview { animation: pop 7s cubic-bezier(0.2, 0.8, 0.2, 1) infinite; }
+.scene.on .skey.space kbd { animation: press-space 7s infinite; }
+@keyframes pop {
+  0%, 26% { opacity: 0; transform: translate(-50%, 8cqw) scale(0.6); }
+  33%, 82% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  88%, 100% { opacity: 0; transform: translate(-50%, 8cqw) scale(0.6); }
+}
+@keyframes press-space {
+  0%, 21%, 28%, 100% { transform: none; border-bottom-width: 3px; background: #fbfbfd; }
+  23%, 26% { transform: translateY(2px); border-bottom-width: 1px; background: #dfe9ff; }
+}
+
+/* 動畫三：純文字 */
+.rich-card { position: absolute; left: 5cqw; top: 50%; transform: translateY(-50%); }
+.rich-card.mc { width: 30cqw; height: 40cqw; margin: 0; }
+.rich-card .mt { font-size: 2.3cqw; }
+.rich-card .mt strong { font-size: 2.7cqw; margin-bottom: 1cqw; }
+.up { color: #23a55a; font-weight: 700; }
+.u { text-decoration: underline; }
+.win {
+  position: absolute; right: 5cqw; width: 54cqw; height: 30cqw;
+  border-radius: 2.4cqw; background: var(--window);
+  box-shadow: 0 2.4cqw 7cqw rgba(20, 20, 40, 0.28), 0 0 0 0.5px rgba(0, 0, 0, 0.16);
+  overflow: hidden;
+}
+.win .bar { padding: 1.6cqw 2cqw; gap: 1cqw; font-size: 2cqw; }
+.win .bar i { width: 1.8cqw; height: 1.8cqw; }
+.win .bar kbd { margin-left: auto; font-size: 1.9cqw; color: var(--text); }
+.win .out { padding: 0.4cqw 2.6cqw; font-size: 2.3cqw; line-height: 1.5; }
+.win .out strong { display: block; font-size: 2.7cqw; }
+.win .out.plain strong { font-size: inherit; font-weight: 400; }
+.win.one { top: 6cqw; }
+.win.two { bottom: 6cqw; }
+.scene.on .win.one .out { animation: show-one 8s infinite; }
+.scene.on .win.two .out { animation: show-two 8s infinite; }
+.scene.on .win.one kbd { animation: press-one 8s infinite; }
+.scene.on .win.two kbd { animation: press-two 8s infinite; }
+@keyframes show-one { 0%, 18% { opacity: 0; } 21%, 92% { opacity: 1; } 97%, 100% { opacity: 0; } }
+@keyframes show-two { 0%, 52% { opacity: 0; } 55%, 92% { opacity: 1; } 97%, 100% { opacity: 0; } }
+@keyframes press-one {
+  0%, 14%, 20%, 100% { transform: none; border-bottom-width: 3px; }
+  16%, 18% { transform: translateY(2px); border-bottom-width: 1px; background: #dfe9ff; color: #1d1d1f; }
+}
+@keyframes press-two {
+  0%, 48%, 54%, 100% { transform: none; border-bottom-width: 3px; }
+  50%, 52% { transform: translateY(2px); border-bottom-width: 1px; background: #dfe9ff; color: #1d1d1f; }
+}
+
+/* 動畫四：密碼不記錄 */
+.vault { left: 5cqw; right: auto; top: 6cqw; width: 58cqw; height: 19cqw; }
+.vault .row { display: flex; align-items: center; gap: 1.6cqw; padding: 1.6cqw 2.6cqw; font-size: 2.2cqw; color: var(--muted); }
+.vault .field {
+  flex: 1; padding: 1cqw 1.6cqw; border-radius: 1.4cqw;
+  background: rgba(127, 127, 140, 0.13); color: var(--text); letter-spacing: 0.2em;
+  transition: background-color 0.2s;
+}
+.vault .copy { padding: 0.9cqw 1.8cqw; border-radius: 1.4cqw; background: var(--fill); color: #fff; font-weight: 600; }
+.scene .field { background: rgba(10, 108, 255, 0.18); }
+.scene.on .field { animation: copied 8s infinite; }
+.scene.on .skey.copy-key kbd { animation: press-copy 8s infinite; }
+@keyframes copied { 0%, 20% { background: rgba(127, 127, 140, 0.13); } 23%, 88% { background: rgba(10, 108, 255, 0.18); } 94%, 100% { background: rgba(127, 127, 140, 0.13); } }
+@keyframes press-copy {
+  0%, 16%, 23%, 100% { transform: none; border-bottom-width: 3px; background: #fbfbfd; }
+  18%, 21% { transform: translateY(2px); border-bottom-width: 1px; background: #dfe9ff; }
+}
+.nope {
+  position: absolute; left: 50%; top: 27cqw; z-index: 2;
+  transform: translateX(-50%);
+  display: flex; align-items: center; gap: 1.2cqw;
+  padding: 1.2cqw 2.4cqw;
+  border-radius: 99px;
+  background: rgba(30, 30, 34, 0.86); color: #fff;
+  font-size: 2.3cqw; white-space: nowrap;
+}
+.nope svg { width: 2.6cqw; height: 2.6cqw; fill: none; stroke: currentColor; stroke-width: 2; }
+.scene.on .nope { animation: nope 8s infinite; }
+@keyframes nope { 0%, 28% { opacity: 0; transform: translate(-50%, 1.5cqw); } 32%, 86% { opacity: 1; transform: translate(-50%, 0); } 92%, 100% { opacity: 0; transform: translate(-50%, 1.5cqw); } }
+
+/* 實際畫面 */
+.toggle { display: inline-flex; padding: 3px; border-radius: 999px; background: rgba(127, 127, 140, 0.16); margin-bottom: 28px; }
+.toggle button {
+  border: 0; background: transparent; color: var(--muted);
+  font: inherit; font-size: 14px; font-weight: 600;
+  padding: 6px 16px; border-radius: 999px; cursor: pointer;
+}
+.toggle button[aria-pressed="true"] { background: var(--bg); color: var(--text); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15); }
+.shot { display: block; width: 100%; height: auto; border-radius: 18px; box-shadow: 0 20px 60px rgba(20, 20, 50, 0.18); }
+.settings-row { display: grid; grid-template-columns: 380px 1fr; gap: 64px; align-items: center; margin-top: 72px; }
+.settings-row img { width: 100%; height: auto; border-radius: 12px; box-shadow: 0 20px 60px rgba(20, 20, 50, 0.22), 0 0 0 0.5px rgba(0, 0, 0, 0.2); }
+.settings-row p { color: var(--muted); margin: 0; }
+
+/* 所有功能 */
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 44px 48px; margin: 0; padding: 0; list-style: none; }
+.grid svg { width: 28px; height: 28px; color: var(--accent); fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 12px; }
+.grid svg text { fill: currentColor; stroke: none; font-family: -apple-system, sans-serif; }
+.grid b { display: block; font-size: 18px; margin-bottom: 4px; }
+.grid p { margin: 0; color: var(--muted); font-size: 16px; }
+
+/* 快捷鍵 */
+.keys { display: grid; grid-template-columns: max-content 1fr; margin: 0; border-top: 1px solid var(--rule); max-width: 760px; }
+.keys dt, .keys dd { margin: 0; padding: 14px 0; border-bottom: 1px solid var(--rule); }
+.keys dt { padding-right: 40px; white-space: nowrap; }
+
+/* 隱私 */
+.privacy-grid { display: grid; grid-template-columns: 1fr 1.3fr; gap: 64px; align-items: start; }
+.privacy-grid .intro { margin-bottom: 0; }
+.facts { margin: 0; padding: 0; list-style: none; }
+.facts li { padding: 0 0 22px; margin-bottom: 22px; border-bottom: 1px solid var(--rule); }
+.facts li:last-child { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
+.facts b { display: block; font-size: 18px; margin-bottom: 4px; }
+.facts p { margin: 0; color: var(--muted); }
+
+/* 常見問題 */
+.faq-grid { display: grid; grid-template-columns: 1fr 1.6fr; gap: 64px; align-items: start; }
+.faq-grid .intro { margin-bottom: 0; }
+.faq { border-top: 1px solid var(--rule); }
+.faq details { border-bottom: 1px solid var(--rule); }
+.faq summary {
+  list-style: none; cursor: pointer;
+  display: flex; justify-content: space-between; align-items: center; gap: 20px;
+  padding: 20px 0; font-size: 18px; font-weight: 600;
+}
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; font-size: 24px; font-weight: 300; color: var(--muted); line-height: 1; transition: transform 0.2s; }
+.faq details[open] summary::after { transform: rotate(45deg); }
+.faq details p { margin: -4px 0 22px; color: var(--muted); max-width: 40em; }
+
+/* 下載 */
+.get { text-align: center; }
+.get .intro { margin-left: auto; margin-right: auto; margin-bottom: 28px; }
+.get .actions { justify-content: center; }
+.steps { counter-reset: step; list-style: none; margin: 56px auto 0; padding: 0; max-width: 900px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; text-align: left; }
+.steps li { counter-increment: step; }
+.steps li::before {
+  content: counter(step);
+  display: grid; place-items: center;
+  width: 30px; height: 30px; margin-bottom: 14px;
+  border-radius: 50%; border: 1.5px solid var(--muted);
+  font-weight: 600; font-size: 14px; color: var(--muted);
+}
+.steps b { display: block; margin-bottom: 4px; }
+.steps p { margin: 0; color: var(--muted); font-size: 15px; }
+.build { color: var(--muted); font-size: 15px; margin: 40px 0 0; }
+
+footer { padding: 56px 0 48px; border-top: 1px solid var(--rule); font-size: 14px; color: var(--muted); }
+footer .cols { display: grid; grid-template-columns: 1.6fr repeat(3, 1fr); gap: 32px; }
+footer .brand { margin-bottom: 10px; font-size: 18px; }
+footer .brand img { width: 44px; height: 44px; margin-left: -4px; }
+footer h4 { margin: 0 0 10px; font-size: 13px; color: var(--text); }
+footer ul { margin: 0; padding: 0; list-style: none; }
+footer li { margin-bottom: 7px; }
+footer a { color: var(--muted); }
+footer a:hover { color: var(--text); }
+footer .fine { margin: 40px 0 0; }
+
+@media (max-width: 900px) {
+  .top nav { display: none; }
+  .hero-grid { grid-template-columns: 1fr; gap: 24px; }
+  .show, .show.flip { grid-template-columns: 1fr; gap: 28px; }
+  .show.flip .text { order: 0; }
+  .settings-row { grid-template-columns: 1fr; gap: 28px; }
+  .settings-row img { max-width: 380px; }
+  .grid { grid-template-columns: repeat(2, 1fr); }
+  .privacy-grid, .faq-grid { grid-template-columns: 1fr; gap: 36px; }
+  footer .cols { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 640px) {
+  .hero .app-icon { width: 80px; height: 80px; margin: 0 0 12px -8px; }
+  .top .right .gh { display: none; }
+  .top .wrap, .top .right { gap: 12px; }
+  .top .brand { font-size: 15px; gap: 8px; }
+  .top .brand img { width: 28px; height: 28px; }
+  .pill.small { padding: 6px 12px; }
+  .hero { padding-top: 32px; }
+  .lede { font-size: 18px; }
+  .stage { height: 480px; margin-left: -8px; margin-right: -8px; }
+  .note { left: 20px; top: 84px; width: calc(100% - 40px); height: 170px; }
+  .try { left: 12px; right: 60px; top: 12px; border-radius: 14px; flex-wrap: wrap; }
+  .pause { right: 12px; top: 12px; }
+  .count { display: none; }
+  section.part { padding-top: 80px; }
+  section.band-bg { margin-top: 80px; padding-top: 64px; padding-bottom: 72px; }
+  .how, .grid, .steps { grid-template-columns: 1fr; gap: 32px; }
+  .how li::before { margin-bottom: 14px; }
+  .keys { grid-template-columns: 1fr; }
+  .keys dt { padding-bottom: 2px; border-bottom: 0; }
+  .keys dd { padding-top: 0; }
+  .skey { font-size: 12px; top: 10px; right: 10px; }
+  footer .cols { grid-template-columns: 1fr 1fr; }
+  footer .about { grid-column: 1 / -1; }
+}
+@media (max-width: 400px) {
+  .top .wrap { padding-left: 16px; padding-right: 16px; }
+  .top .wrap, .top .right { gap: 10px; }
+  .top .brand { font-size: 14px; }
+  .pill.small { padding: 6px 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .shelf, .toast, .card, .try kbd { transition: none; }
+}
+</style>
+</head>
+<body>
+<header class="top" id="top">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="logo.png" alt="">oh-my-clipboard</a>
+    <nav>
+      <a href="#features" data-i18n="navFeatures">Features</a>
+      <a href="#privacy" data-i18n="navPrivacy">Privacy</a>
+      <a href="#faq" data-i18n="navFaq">FAQ</a>
+    </nav>
+    <div class="right">
+      <a class="lang" id="lang-switch" href="?lang=zh-Hant" hreflang="zh-Hant">繁體中文</a>
+      <a class="lang gh" href="https://github.com/NyxAren/oh-my-clipboard">GitHub</a>
+      <a class="pill small" href="#download" data-i18n="navDownload">Download</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="wrap hero">
+    <div class="hero-grid">
+      <div>
+        <img class="app-icon" src="logo.png" alt="" width="104" height="104">
+        <h1 data-i18n="title">Your clipboard, with a memory.</h1>
+      </div>
+      <div>
+        <p class="lede" data-i18n="lede">oh-my-clipboard keeps everything you copy on your Mac and brings it back with <kbd>⇧</kbd><kbd>⌘</kbd><kbd>V</kbd>. <strong>Free, open source, and a download of about 3&nbsp;MB.</strong></p>
+        <div class="actions">
+          <a class="pill" href="https://github.com/NyxAren/oh-my-clipboard/releases/latest"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7.25 1.5h1.5v7.19l2.47-2.47 1.06 1.06L8 11.56 3.72 7.28l1.06-1.06 2.47 2.47zM2.5 12.5h11V14h-11z"/></svg><span data-i18n="download">Download for macOS</span></a>
+          <a class="pill ghost" href="https://github.com/NyxAren/oh-my-clipboard" data-i18n="source">View on GitHub</a>
+        </div>
+        <p class="meta" data-i18n="requirement">Requires macOS 26 or later.</p>
+      </div>
+    </div>
+
+    <div class="stage" id="stage">
+      <button class="pause" id="pause" type="button"></button>
+      <div aria-hidden="true">
+        <p class="try" id="try"></p>
+        <div class="note">
+          <div class="bar"><i></i><i></i><i></i><span data-i18n="noteTitle">Notes</span></div>
+          <textarea id="note" tabindex="-1" readonly spellcheck="false"></textarea>
+        </div>
+        <div class="toast" id="toast"></div>
+        <div class="shelf" id="shelf" hidden>
+          <div class="shelf-head"><div class="search" data-i18n="search">Search, or filter with type:link, app:Safari, date:today</div></div>
+          <div class="count" id="count"></div>
+          <div class="cards" id="cards"></div>
+        </div>
+      </div>
+      <p class="sr-only" data-i18n="demoAlt">Demo: pressing ⇧⌘V brings up a shelf of cards at the bottom of the screen; picking one with the arrow keys and pressing Return pastes it into the note.</p>
+    </div>
+  </section>
+
+  <section class="wrap part">
+    <h2 data-i18n="howTitle">Three steps, all from the keyboard</h2>
+    <p class="intro" data-i18n="howIntro">No windows to open and no mouse needed. It stays out of the way until you ask for it.</p>
+    <ol class="how">
+      <li><div class="keys-row"><kbd>⌘</kbd><kbd>C</kbd></div><b data-i18n="h1t">Copy as usual</b><p data-i18n="h1">Copy in any app. oh-my-clipboard quietly keeps it in the background.</p></li>
+      <li><div class="keys-row"><kbd>⇧</kbd><kbd>⌘</kbd><kbd>V</kbd></div><b data-i18n="h2t">Bring up the shelf</b><p data-i18n="h2">Everything you’ve copied slides up from the bottom of the screen as a row of cards.</p></li>
+      <li><div class="keys-row"><kbd>←</kbd><kbd>→</kbd><kbd>return</kbd></div><b data-i18n="h3t">Paste it back</b><p data-i18n="h3">Pick a card and press Return. It goes straight into the app you were using.</p></li>
+    </ol>
+  </section>
+
+  <section class="wrap part" id="features">
+    <h2 data-i18n="showTitle">A closer look</h2>
+    <p class="intro" data-i18n="showIntro">A few small things that make it quick to find what you copied, and safe to leave running.</p>
+
+    <div class="show">
+      <div class="text">
+        <h3 data-i18n="aT">Search as you type</h3>
+        <p data-i18n="a">No search box to click. Just start typing on the shelf. Add a filter such as <code>type:link</code>, <code>app:safari</code> or <code>date:today</code> to narrow it down.</p>
+        <p class="hint" data-i18n="aHint">Types: text, rich, link, image, file. Dates: today, yesterday, 7d, 30d, or a month such as 2026-05.</p>
+      </div>
+      <div class="scene" aria-hidden="true">
+        <div class="mshelf middle">
+          <div class="msearch"><span class="typed">type:link</span><i class="caret"></i></div>
+          <div class="mcards">
+            <div class="mc drop" style="--c:#c9a93a"><div class="mb"><b data-i18n="kText">Text</b><small data-i18n="appNotes">Notes</small></div><div class="mt" data-i18n="sNote">Meeting with the design team at 3 PM.</div></div>
+            <div class="mc" style="--c:#3478f6"><div class="mb"><b data-i18n="kLink">Link</b><small>Safari</small></div><div class="mt link"><strong>apple.com</strong>https://developer.apple.com/documentation</div></div>
+            <div class="mc drop" style="--c:#5f7fae"><div class="mb"><b data-i18n="kImage">Image</b><small data-i18n="appPreview">Preview</small></div><div class="mt img"></div></div>
+            <div class="mc" style="--c:#3478f6"><div class="mb"><b data-i18n="kLink">Link</b><small>Safari</small></div><div class="mt link"><strong>github.com</strong>https://github.com/NyxAren/oh-my-clipboard</div></div>
+            <div class="mc drop" style="--c:#2f6fd6"><div class="mb"><b data-i18n="kFile">File</b><small>Finder</small></div><div class="mt">Q3-2026-Report.pdf</div></div>
+            <div class="mc" style="--c:#2a8be0"><div class="mb"><b data-i18n="kLink">Link</b><small data-i18n="appMail">Mail</small></div><div class="mt link"><strong>swift.org</strong>https://www.swift.org/documentation</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="show flip">
+      <div class="text">
+        <h3 data-i18n="bT">Preview with Space</h3>
+        <p data-i18n="b">Cards only fit the first few lines. Press <kbd>space</kbd> to read the whole thing before you paste.</p>
+      </div>
+      <div class="scene" aria-hidden="true">
+        <div class="skey space"><kbd>space</kbd><span data-i18n="bKey">Preview</span></div>
+        <div class="preview"><div class="mb" data-i18n="appNotes">Notes</div><p data-i18n="bFull">Meeting with the design team tomorrow at 3 PM. Bring the new wireframes and the user interview summary.
+
+Afterwards, turn the feedback into a to-do list and send it to the PM by Friday.</p></div>
+        <div class="mshelf">
+          <div class="msearch" data-i18n="searchShort">Search</div>
+          <div class="mcards">
+            <div class="mc sel" style="--c:#c9a93a"><div class="mb"><b data-i18n="kText">Text</b><small data-i18n="appNotes">Notes</small></div><div class="mt" data-i18n="bShort">Meeting with the design team tomorrow at 3 PM. Bring the new wireframes…</div></div>
+            <div class="mc" style="--c:#3478f6"><div class="mb"><b data-i18n="kLink">Link</b><small>Safari</small></div><div class="mt link"><strong>apple.com</strong>https://developer.apple.com/documentation</div></div>
+            <div class="mc" style="--c:#5f7fae"><div class="mb"><b data-i18n="kImage">Image</b><small data-i18n="appPreview">Preview</small></div><div class="mt img"></div></div>
+            <div class="mc" style="--c:#e0782f"><div class="mb"><b data-i18n="kRich">Rich Text</b><small>Pages</small></div><div class="mt" data-i18n="cShort">Q3 Business Summary: revenue grew 18%.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="show">
+      <div class="text">
+        <h3 data-i18n="cT">Paste as plain text</h3>
+        <p data-i18n="c"><kbd>return</kbd> keeps the formatting. <kbd>⇧</kbd> <kbd>return</kbd> drops fonts, colors and links, so it fits in wherever you paste it.</p>
+      </div>
+      <div class="scene" aria-hidden="true">
+        <div class="mc rich-card" style="--c:#e0782f"><div class="mb"><b data-i18n="kRich">Rich Text</b><small>Pages</small></div><div class="mt" data-i18n="cRich"><strong>Q3 Business Summary</strong>Revenue grew <span class="up">18%</span>, mostly from new customers and renewals. Next quarter: <span class="u">reduce churn</span>.</div></div>
+        <div class="win one"><div class="bar"><i></i><i></i><i></i><kbd>return</kbd></div><div class="out" data-i18n="cRich"><strong>Q3 Business Summary</strong>Revenue grew <span class="up">18%</span>, mostly from new customers and renewals. Next quarter: <span class="u">reduce churn</span>.</div></div>
+        <div class="win two"><div class="bar"><i></i><i></i><i></i><kbd>⇧ return</kbd></div><div class="out plain" data-i18n="cPlain"><strong>Q3 Business Summary</strong>Revenue grew 18%, mostly from new customers and renewals. Next quarter: reduce churn.</div></div>
+      </div>
+    </div>
+
+    <div class="show flip">
+      <div class="text">
+        <h3 data-i18n="dT">Passwords stay out</h3>
+        <p data-i18n="d">Anything copied from a password manager, or marked as concealed by the app, is never saved. You can exclude other apps in Settings too.</p>
+        <p class="hint" data-i18n="dHint">Passwords copied by browser extensions may not be detected. When an extension clears the clipboard, the entry it copied is removed too.</p>
+      </div>
+      <div class="scene" aria-hidden="true">
+        <div class="skey copy-key"><kbd>⌘</kbd><kbd>C</kbd></div>
+        <div class="win vault"><div class="bar"><i></i><i></i><i></i><span data-i18n="dVault">Password manager</span></div><div class="row"><span data-i18n="dLabel">Password</span><span class="field">••••••••••••</span><span class="copy" data-i18n="dCopy">Copy</span></div></div>
+        <div class="nope"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="dNope">Not saved to history</span></div>
+        <div class="mshelf">
+          <div class="msearch" data-i18n="searchShort">Search</div>
+          <div class="mcards">
+            <div class="mc" style="--c:#c9a93a"><div class="mb"><b data-i18n="kText">Text</b><small data-i18n="appNotes">Notes</small></div><div class="mt" data-i18n="sNote">Meeting with the design team at 3 PM.</div></div>
+            <div class="mc" style="--c:#3478f6"><div class="mb"><b data-i18n="kLink">Link</b><small>Safari</small></div><div class="mt link"><strong>apple.com</strong>https://developer.apple.com/documentation</div></div>
+            <div class="mc" style="--c:#5f7fae"><div class="mb"><b data-i18n="kImage">Image</b><small data-i18n="appPreview">Preview</small></div><div class="mt img"></div></div>
+            <div class="mc" style="--c:#e0782f"><div class="mb"><b data-i18n="kRich">Rich Text</b><small>Pages</small></div><div class="mt" data-i18n="cShort">Q3 Business Summary: revenue grew 18%.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band-bg">
+    <div class="wrap">
+      <h2 data-i18n="realTitle">The real thing</h2>
+      <p class="intro" data-i18n="realIntro">These were drawn by the app itself, with sample data. Nothing here is a mock-up.</p>
+      <div class="toggle" role="group" aria-label="Appearance">
+        <button type="button" id="mode-light" data-i18n="light">Light</button>
+        <button type="button" id="mode-dark" data-i18n="dark">Dark</button>
+      </div>
+      <img class="shot" id="shot-shelf" src="shots/shelf-en-light.jpg" width="2400" height="666" alt="The shelf of cards at the bottom of the screen" data-i18n-alt="shelfAlt">
+      <div class="settings-row">
+        <img id="shot-settings" src="shots/settings-en-light.png" width="960" height="1496" alt="The Settings window" data-i18n-alt="settingsAlt" loading="lazy">
+        <div>
+          <h3 data-i18n="setT">Settings fit on one page</h3>
+          <p data-i18n="set">Shortcut, language, sounds, open at login, how long to keep history, which apps to ignore, and update settings.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap part">
+    <h2 data-i18n="allTitle">Everything it does</h2>
+    <p class="intro" data-i18n="allIntro">Just enough to be useful every day, and nothing you’ll never touch.</p>
+    <ul class="grid">
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 9.5h18"/></svg><b data-i18n="g1t">Color-coded cards</b><p data-i18n="g1">Each card is tinted with the color of the app you copied from, so you can spot it at a glance.</p></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 10h1M10.5 10h1M14.5 10h1M7.5 14h9"/></svg><b data-i18n="g2t">Your own shortcut</b><p data-i18n="g2">⇧⌘V by default. Record any other combination in Settings.</p></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="18" text-anchor="middle" font-size="17">⌘</text></svg><b data-i18n="g3t">⌘1 to ⌘9</b><p data-i18n="g3">Paste one of the first nine cards directly, without arrowing to it first.</p></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><b data-i18n="g4t">Delete and undo</b><p data-i18n="g4">⌫ removes a card; ⌘Z brings it back.</p></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><b data-i18n="g5t">Copy without pasting</b><p data-i18n="g5">⌘C puts a card back on the clipboard, for when you’d rather paste it yourself.</p></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b data-i18n="g6t">Cleans up after itself</b><p data-i18n="g6">Keep history for a day, a week, a month, a year or forever. Settings shows how much space it uses.</p></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-9 9"/></svg><b data-i18n="g7t">Text, images and files</b><p data-i18n="g7">Plain and rich text, links, images, and files copied in Finder.</p></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/></svg><b data-i18n="g8t">Sounds</b><p data-i18n="g8">A soft sound when a copy is saved and when you paste from the shelf. Easy to turn off.</p></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><b data-i18n="g9t">Eight languages</b><p data-i18n="g9">English, 繁體中文, 简体中文, 日本語, 한국어, Español, Français and Deutsch. Follows your Mac by default.</p></li>
+    </ul>
+  </section>
+
+  <section class="wrap part">
+    <h2 data-i18n="keysTitle">Keyboard shortcuts</h2>
+    <p class="intro" data-i18n="keysIntro">Everything on the shelf works from the keyboard.</p>
+    <dl class="keys">
+      <dt><kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>V</kbd></dt><dd data-i18n="k1">Show your history</dd>
+      <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd data-i18n="k2">Pick a card</dd>
+      <dt><kbd>return</kbd></dt><dd data-i18n="k3">Paste into the app you were using</dd>
+      <dt><kbd>⇧</kbd> <kbd>return</kbd></dt><dd data-i18n="k4">Paste as plain text</dd>
+      <dt><kbd>⌘</kbd> <kbd>1</kbd> – <kbd>9</kbd></dt><dd data-i18n="k5">Paste one of the first nine cards</dd>
+      <dt><kbd>space</kbd></dt><dd data-i18n="k6">Preview the whole thing</dd>
+      <dt><kbd>⌘</kbd> <kbd>C</kbd></dt><dd data-i18n="k7">Copy without pasting</dd>
+      <dt><kbd>⌫</kbd> &nbsp; <kbd>⌘</kbd> <kbd>Z</kbd></dt><dd data-i18n="k8">Delete a card, and undo</dd>
+      <dt><kbd>esc</kbd></dt><dd data-i18n="k9">Hide the shelf</dd>
+    </dl>
+  </section>
+
+  <section class="band-bg" id="privacy">
+    <div class="wrap privacy-grid">
+      <div>
+        <h2 data-i18n="privTitle">Your history stays yours</h2>
+        <p class="intro" data-i18n="privIntro">A clipboard sees passwords, addresses and private messages. So it should never send them anywhere.</p>
+      </div>
+      <ul class="facts">
+        <li><b data-i18n="f1t">Only on your Mac</b><p data-i18n="f1">History lives in <code>~/Library/Application Support/OhMyClipboard/</code>. No cloud, no account.</p></li>
+        <li><b data-i18n="f2t">Barely online</b><p data-i18n="f2">The only network request is a daily update check that downloads the list of updates from GitHub. You can turn it off.</p></li>
+        <li><b data-i18n="f3t">No analytics</b><p data-i18n="f3">The app doesn’t track how you use it, and neither does this website.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="wrap part" id="faq">
+    <div class="faq-grid">
+    <div>
+      <h2 data-i18n="faqTitle">Questions</h2>
+      <p class="intro" data-i18n="faqIntro">Didn't find your answer?<br>Ask us in <a href="https://github.com/NyxAren/oh-my-clipboard/issues">GitHub Issues</a>.</p>
+    </div>
+    <div class="faq">
+      <details><summary data-i18n="q1">Is it really free?</summary><p data-i18n="a1">Yes. No paid tier, no ads and no account. The source code is on GitHub.</p></details>
+      <details><summary data-i18n="q2">Does anything I copy get uploaded?</summary><p data-i18n="a2">No. History is stored only on your Mac. The only time the app goes online is the update check, which sends nothing but the app name and version.</p></details>
+      <details><summary data-i18n="q3">Why does it need Accessibility permission?</summary><p data-i18n="a3">To paste into the app you were using, oh-my-clipboard presses ⌘V for you, and macOS only lets apps do that with Accessibility permission. Without it you can still copy a card with ⌘C and paste it yourself.</p></details>
+      <details><summary data-i18n="q4">macOS says it can’t open the app</summary><p data-i18n="a4">The app isn’t notarized by Apple yet. Open System Settings › Privacy &amp; Security, scroll down, and click Open Anyway. You only need to do this once.</p></details>
+      <details><summary data-i18n="q5">Does it sync to my other Macs or my iPhone?</summary><p data-i18n="a5">No, on purpose. When you get a new Mac you can move your history over by hand; the <a href="https://github.com/NyxAren/oh-my-clipboard#move-your-history-and-settings-to-another-mac">README</a> explains how.</p></details>
+      <details><summary data-i18n="q6">Is my history kept when I update?</summary><p data-i18n="a6">Yes. The app checks for updates daily and shows what’s new; click Install Update and it replaces itself and relaunches, with your history and settings kept.</p></details>
+      <details><summary data-i18n="q7">How do I uninstall it?</summary><p data-i18n="a7">Quit it from the menu bar and move the app to the Trash. To remove your history too, delete <code>~/Library/Application Support/OhMyClipboard/</code> and run <code>defaults delete com.ohmyclipboard.OhMyClipboard</code> in Terminal. Finally, remove it from Accessibility in System Settings.</p></details>
+      <details><summary data-i18n="q8">How can I help?</summary><p data-i18n="a8">Report bugs and ideas in <a href="https://github.com/NyxAren/oh-my-clipboard/issues">GitHub Issues</a>. Translations other than English and Traditional Chinese were machine-generated, so corrections from native speakers are very welcome.</p></details>
+    </div>
+    </div>
+  </section>
+
+  <section class="band-bg get" id="download">
+    <div class="wrap">
+      <img class="app-icon" src="logo.png" alt="" width="96" height="96">
+      <h2 data-i18n="getTitle">Get oh-my-clipboard</h2>
+      <p class="intro" data-i18n="getIntro">Free, a download of about 3 MB, for macOS 26 or later.</p>
+      <div class="actions">
+        <a class="pill" href="https://github.com/NyxAren/oh-my-clipboard/releases/latest"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7.25 1.5h1.5v7.19l2.47-2.47 1.06 1.06L8 11.56 3.72 7.28l1.06-1.06 2.47 2.47zM2.5 12.5h11V14h-11z"/></svg><span data-i18n="download">Download for macOS</span></a>
+      </div>
+      <ol class="steps">
+        <li><b data-i18n="s1t">Drag it into Applications</b><p data-i18n="s1">Open the <code>.dmg</code> from GitHub Releases and drag oh-my-clipboard into Applications.</p></li>
+        <li><b data-i18n="s2t">Open it the first time</b><p data-i18n="s2">If macOS blocks it, go to System Settings › Privacy &amp; Security and click Open Anyway.</p></li>
+        <li><b data-i18n="s3t">Allow Accessibility</b><p data-i18n="s3">Turn on oh-my-clipboard in System Settings › Privacy &amp; Security › Accessibility, so it can paste for you.</p></li>
+      </ol>
+      <p class="build" data-i18n="build">Prefer to build it yourself? You only need the Command Line Tools. See the <a href="https://github.com/NyxAren/oh-my-clipboard#b-build-from-source">README</a>.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div class="about">
+        <a class="brand" href="./"><img src="logo.png" alt="">oh-my-clipboard</a>
+        <p data-i18n="tagline" style="margin:0">A clipboard history for macOS that stays on your Mac.</p>
+      </div>
+      <div>
+        <h4 data-i18n="fProduct">Product</h4>
+        <ul>
+          <li><a href="#features" data-i18n="navFeatures">Features</a></li>
+          <li><a href="#privacy" data-i18n="navPrivacy">Privacy</a></li>
+          <li><a href="#faq" data-i18n="navFaq">FAQ</a></li>
+          <li><a href="#download" data-i18n="navDownload">Download</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 data-i18n="fOpen">Open source</h4>
+        <ul>
+          <li><a href="https://github.com/NyxAren/oh-my-clipboard" data-i18n="fSource">Source code</a></li>
+          <li><a href="https://github.com/NyxAren/oh-my-clipboard/releases" data-i18n="fReleases">All releases</a></li>
+          <li><a href="https://github.com/NyxAren/oh-my-clipboard/issues" data-i18n="fIssue">Report an issue</a></li>
+          <li><a href="https://github.com/NyxAren/oh-my-clipboard/blob/main/LICENSE" data-i18n="fLicense">MIT License</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 data-i18n="fSite">This website</h4>
+        <ul>
+          <li><a href="?lang=en" hreflang="en">English</a></li>
+          <li><a href="?lang=zh-Hant" hreflang="zh-Hant">繁體中文</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="fine" data-i18n="fLangs">The app itself speaks English, 繁體中文, 简体中文, 日本語, 한국어, Español, Français and Deutsch.</p>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const zh = {
+    navFeatures: "功能", navPrivacy: "隱私", navFaq: "常見問題", navDownload: "下載",
+    title: "會記得的<br>剪貼簿。",
+    lede: "oh-my-clipboard 把你複製過的東西都留在 Mac 上，按 <kbd>⇧</kbd><kbd>⌘</kbd><kbd>V</kbd> 就能叫回來。<strong>免費、開源，下載約 3&nbsp;MB。</strong>",
+    download: "下載 macOS 版",
+    source: "在 GitHub 上看原始碼",
+    requirement: "需要 macOS 26 以上。",
+    demoAlt: "示範：按 ⇧⌘V，螢幕底部出現一排卡片；用方向鍵選一張、按 Return，內容就貼進備忘錄。",
+    noteTitle: "備忘錄",
+    search: "搜尋，或輸入 type:link、app:Safari、date:today",
+    searchShort: "搜尋",
+
+    howTitle: "三個步驟，全部用鍵盤",
+    howIntro: "不用開視窗，也不用碰滑鼠。你沒叫它的時候，它不會出現。",
+    h1t: "照常複製", h1: "在任何 app 裡複製，oh-my-clipboard 會在背景記下來。",
+    h2t: "叫出面板", h2: "複製過的東西排成一排卡片，從螢幕底部滑出來。",
+    h3t: "貼回去", h3: "選一張卡片按 Return，內容直接貼進你剛才在用的 app。",
+
+    showTitle: "仔細看看",
+    showIntro: "幾個讓你更快找到東西、也能放心一直開著的小地方。",
+    aT: "邊打邊搜尋",
+    a: "不用先點搜尋框，面板打開直接打字就好。加上 <code>type:link</code>、<code>app:safari</code>、<code>date:today</code> 這類條件，可以再縮小範圍。",
+    aHint: "類型：text、rich、link、image、file。日期：today、yesterday、7d、30d，或某個月份，例如 2026-05。",
+    bT: "空白鍵預覽",
+    b: "卡片只放得下前幾行。按 <kbd>space</kbd> 可以先看完整內容，再決定要不要貼。",
+    bKey: "預覽",
+    bFull: "明天下午三點跟設計團隊開會，記得帶新的線框稿和使用者訪談整理。\n\n會後要把回饋整理成待辦清單，週五前寄給 PM。",
+    bShort: "明天下午三點跟設計團隊開會，記得帶新的線框稿和使用者訪談整理。",
+    cT: "貼成純文字",
+    c: "<kbd>return</kbd> 保留原本的格式；<kbd>⇧</kbd> <kbd>return</kbd> 去掉字體、顏色和連結，貼到哪裡都不突兀。",
+    cRich: "<strong>第三季營運摘要</strong>營收成長 <span class=\"up\">18%</span>，主要來自新客戶與續約。下一季重點：<span class=\"u\">降低流失率</span>。",
+    cPlain: "<strong>第三季營運摘要</strong>營收成長 18%，主要來自新客戶與續約。下一季重點：降低流失率。",
+    cShort: "第三季營運摘要：營收成長 18%。",
+    dT: "密碼不會被記下來",
+    d: "從密碼管理器複製的內容，或 app 標記為機密的內容，一律不會存。其他 app 也可以在設定裡排除。",
+    dHint: "瀏覽器擴充功能複製的密碼可能偵測不到；擴充功能清空剪貼簿時，會一併刪掉剛記下的那筆。",
+    dVault: "密碼管理器", dLabel: "密碼", dCopy: "複製", dNope: "沒有存進歷史",
+    kText: "文字", kLink: "連結", kImage: "圖片", kFile: "檔案", kRich: "格式文字",
+    appNotes: "備忘錄", appPreview: "預覽程式", appMail: "郵件",
+    sNote: "下午三點跟設計團隊開會。",
+
+    realTitle: "實際畫面",
+    realIntro: "以下都是 app 自己畫出來的畫面（用範例資料），不是示意圖。",
+    light: "淺色", dark: "深色",
+    shelfAlt: "螢幕底部的卡片面板", settingsAlt: "設定視窗",
+    setT: "設定只有一頁",
+    set: "快捷鍵、語言、音效、登入時自動啟動、歷史保留多久、哪些 app 不記錄，以及更新設定。",
+
+    allTitle: "所有功能",
+    allIntro: "功能剛好夠每天用，不放你永遠用不到的東西。",
+    g1t: "色帶分辨來源", g1: "每張卡片的色帶是來源 app 的顏色，一眼就認得出來。",
+    g2t: "自訂快捷鍵", g2: "預設 ⇧⌘V，可以在設定裡錄成任何組合。",
+    g3t: "⌘1 到 ⌘9", g3: "不用先用方向鍵移過去，直接貼前九張的其中一張。",
+    g4t: "刪除與復原", g4: "⌫ 刪掉卡片，⌘Z 救回來。",
+    g5t: "只複製不貼上", g5: "⌘C 把卡片放回剪貼簿，想自己貼的時候用。",
+    g6t: "自動清理", g6: "歷史可以保留一天、一週、一個月、一年或永久，設定裡看得到佔用多少空間。",
+    g7t: "文字、圖片、檔案都記", g7: "純文字、格式文字、連結、圖片，還有在 Finder 裡複製的檔案。",
+    g8t: "音效", g8: "複製成功和從面板貼上時各有一個輕輕的聲音，不想聽可以關掉。",
+    g9t: "八種語言", g9: "English、繁體中文、简体中文、日本語、한국어、Español、Français、Deutsch，預設跟著 Mac 的語言。",
+
+    keysTitle: "快捷鍵一覽",
+    keysIntro: "面板上的所有操作都能用鍵盤完成。",
+    k1: "叫出歷史", k2: "選卡片", k3: "貼回剛才在用的 app", k4: "貼成純文字", k5: "直接貼前九張的其中一張",
+    k6: "預覽完整內容", k7: "只複製不貼上", k8: "刪除卡片、復原", k9: "收起面板",
+
+    privTitle: "歷史只屬於你",
+    privIntro: "剪貼簿看得到密碼、地址和私人訊息，所以它不該把這些送到任何地方。",
+    f1t: "只存在你的 Mac 上", f1: "歷史存在 <code>~/Library/Application Support/OhMyClipboard/</code>，不上雲端，也沒有帳號。",
+    f2t: "幾乎不連網", f2: "唯一會連網的是每天一次的檢查更新，只從 GitHub 下載更新清單，而且可以關掉。",
+    f3t: "不蒐集使用資料", f3: "app 不追蹤你怎麼用它，這個網站也不追蹤你。",
+
+    faqTitle: "常見問題",
+    faqIntro: "沒找到答案？<br>到 <a href=\"https://github.com/NyxAren/oh-my-clipboard/issues\">GitHub Issues</a> 問我們。",
+    q1: "真的免費嗎？", a1: "是的。沒有付費版、沒有廣告、不用帳號，原始碼都在 GitHub 上。",
+    q2: "我複製的東西會被上傳嗎？", a2: "不會。歷史只存在你的 Mac 上。app 唯一會連網的時候是檢查更新，送出的只有 app 名稱和版本號。",
+    q3: "為什麼要打開輔助使用權限？", a3: "要貼回你剛才在用的 app，oh-my-clipboard 得替你按下 ⌘V，而 macOS 只允許有輔助使用權限的 app 這麼做。沒有打開的話，還是可以用 ⌘C 複製卡片，再自己貼上。",
+    q4: "macOS 說無法打開這個 app", a4: "app 還沒經過 Apple 公證。到「系統設定 › 隱私權與安全性」，捲到最下面按「強制打開」，只需要做一次。",
+    q5: "會同步到其他 Mac 或 iPhone 嗎？", a5: "不會，這是刻意的。換新 Mac 時可以手動搬移歷史，做法寫在 <a href=\"https://github.com/NyxAren/oh-my-clipboard/blob/main/README.zh-TW.md#搬移歷史與設定到另一台-mac\">README</a>。",
+    q6: "更新之後歷史還在嗎？", a6: "在。app 每天檢查更新並列出更新內容，按「安裝更新」就會自動替換並重新啟動，歷史和設定都會保留。",
+    q7: "怎麼解除安裝？", a7: "從選單列結束 app，再把它丟進垃圾桶。想連歷史一起刪掉，就刪除 <code>~/Library/Application Support/OhMyClipboard/</code>，並在終端機執行 <code>defaults delete com.ohmyclipboard.OhMyClipboard</code>。最後到系統設定的輔助使用裡把它移除。",
+    q8: "我可以怎麼幫忙？", a8: "歡迎到 <a href=\"https://github.com/NyxAren/oh-my-clipboard/issues\">GitHub Issues</a> 回報問題或提出想法。英文與繁體中文以外的翻譯是機器翻譯的，如果你的母語是其中一種，非常歡迎幫忙修正。",
+
+    getTitle: "下載 oh-my-clipboard",
+    getIntro: "免費，下載約 3 MB，需要 macOS 26 以上。",
+    s1t: "拖進「應用程式」", s1: "打開從 GitHub Releases 下載的 <code>.dmg</code>，把 oh-my-clipboard 拖進「應用程式」。",
+    s2t: "第一次打開", s2: "被 macOS 擋下的話，到「系統設定 › 隱私權與安全性」按「強制打開」。",
+    s3t: "打開輔助使用權限", s3: "到「系統設定 › 隱私權與安全性 › 輔助使用」打開 oh-my-clipboard，它才能替你貼上。",
+    build: "想自己 build？只需要 Command Line Tools，做法見 <a href=\"https://github.com/NyxAren/oh-my-clipboard/blob/main/README.zh-TW.md#b-自己-build\">README</a>。",
+
+    tagline: "macOS 的剪貼簿歷史，只留在你的 Mac 上。",
+    fProduct: "產品", fOpen: "開放原始碼", fSite: "網站語言",
+    fSource: "原始碼", fReleases: "所有版本", fIssue: "回報問題", fLicense: "MIT 授權",
+    fLangs: "app 本身支援 English、繁體中文、简体中文、日本語、한국어、Español、Français、Deutsch。",
+  };
+
+  const clips = {
+    en: [
+      { kind: "Text", app: "Notes", color: "#c9a93a", body: "Meeting with the design team tomorrow at 3 PM. Bring the new wireframes and the user interview summary.", time: "Just now", size: "104 characters" },
+      { kind: "Link", app: "Safari", color: "#3478f6", host: "developer.apple.com", body: "https://developer.apple.com/documentation/swiftui", time: "3 minutes ago", size: "" },
+      { kind: "Image", app: "Preview", color: "#5f7fae", image: true, time: "12 minutes ago", size: "5304×7952" },
+      { kind: "Rich Text", app: "Pages", color: "#e0782f", body: "Q3 Business Summary: revenue grew 18%, mostly from new customers and renewals.", time: "25 minutes ago", size: "79 characters" },
+      { kind: "File", app: "Finder", color: "#2f6fd6", file: "Q3-2026-Report.pdf", time: "48 minutes ago", size: "2.4 MB" },
+      { kind: "Text", app: "Terminal", color: "#4a4a4f", mono: true, body: "git log --oneline main..HEAD\ngit push -u origin feature", time: "1 hour ago", size: "54 characters" },
+      { kind: "Text", app: "Messages", color: "#34a853", body: "See you at the café on the corner, 7:30?", time: "2 hours ago", size: "40 characters" },
+    ],
+    zh: [
+      { kind: "文字", app: "備忘錄", color: "#c9a93a", body: "明天下午三點跟設計團隊開會，記得帶新的線框稿和使用者訪談整理。", time: "剛剛", size: "31 字" },
+      { kind: "連結", app: "Safari", color: "#3478f6", host: "developer.apple.com", body: "https://developer.apple.com/documentation/swiftui", time: "3 分鐘前", size: "" },
+      { kind: "圖片", app: "預覽程式", color: "#5f7fae", image: true, time: "12 分鐘前", size: "5304×7952" },
+      { kind: "格式文字", app: "Pages", color: "#e0782f", body: "第三季營運摘要：營收成長 18%，主要來自新客戶與續約。", time: "25 分鐘前", size: "26 字" },
+      { kind: "檔案", app: "Finder", color: "#2f6fd6", file: "Q3-2026-Report.pdf", time: "48 分鐘前", size: "2.4 MB" },
+      { kind: "文字", app: "終端機", color: "#4a4a4f", mono: true, body: "git log --oneline main..HEAD\ngit push -u origin feature", time: "1 小時前", size: "54 字" },
+      { kind: "文字", app: "訊息", color: "#34a853", body: "七點半在轉角那家咖啡店見？", time: "2 小時前", size: "13 字" },
+    ],
+  };
+
+  // 語言：網址的 ?lang= 優先，其次是瀏覽器的語言。
+  const param = new URLSearchParams(location.search).get("lang");
+  const prefersChinese = (navigator.languages || [navigator.language]).some(l => /^zh-(hant|tw|hk|mo)/i.test(l));
+  const isChinese = param ? param === "zh-Hant" : prefersChinese;
+  const lang = isChinese ? "zh-Hant" : "en";
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (isChinese) {
+    document.documentElement.lang = "zh-Hant";
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      const value = zh[el.dataset.i18n];
+      if (value) el.innerHTML = value;
+    });
+    document.querySelectorAll("[data-i18n-alt]").forEach(el => {
+      const value = zh[el.dataset.i18nAlt];
+      if (value) el.alt = value;
+    });
+    document.title = "oh-my-clipboard：會記得的剪貼簿";
+  }
+  const switcher = document.getElementById("lang-switch");
+  switcher.textContent = isChinese ? "English" : "繁體中文";
+  switcher.href = isChinese ? "?lang=en" : "?lang=zh-Hant";
+  switcher.hreflang = isChinese ? "en" : "zh-Hant";
+
+  // 頂列捲動後加一條分隔線。
+  const top = document.getElementById("top");
+  const onScroll = () => top.classList.toggle("scrolled", scrollY > 8);
+  addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  // 實際畫面：預設跟著系統的淺色／深色，也可以自己切換。
+  const shelfShot = document.getElementById("shot-shelf");
+  const settingsShot = document.getElementById("shot-settings");
+  const modeButtons = { light: document.getElementById("mode-light"), dark: document.getElementById("mode-dark") };
+  function showMode(mode) {
+    shelfShot.src = `shots/shelf-${lang}-${mode}.jpg`;
+    settingsShot.src = `shots/settings-${lang}-${mode}.png`;
+    settingsShot.height = lang === "en" ? 1496 : 1468;  // 兩種語言的說明文字行數不同，截圖高度也不同
+    for (const [name, button] of Object.entries(modeButtons)) button.setAttribute("aria-pressed", name === mode ? "true" : "false");
+  }
+  modeButtons.light.addEventListener("click", () => showMode("light"));
+  modeButtons.dark.addEventListener("click", () => showMode("dark"));
+  showMode(matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+
+  // 功能展示的小動畫：進到畫面才播，離開就停（重新進來從頭播）。減少動態效果時停在最後的畫面。
+  if (!reducedMotion) {
+    const sceneObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => entry.target.classList.toggle("on", entry.isIntersecting));
+    }, { threshold: 0.35 });
+    document.querySelectorAll(".scene").forEach(scene => sceneObserver.observe(scene));
+  }
+
+  // ---- 開場示範 ----
+  const items = clips[isChinese ? "zh" : "en"];
+  const words = isChinese
+    ? { open: "叫出面板", pick: "選一張卡片", paste: "貼回原本的 app", toast: "已貼上", count: "1,284 個項目", note: "購物清單\n", pause: "暫停示範", play: "播放示範" }
+    : { open: "Bring up the shelf", pick: "Pick a card", paste: "Paste it back", toast: "Pasted", count: "1,284 items", note: "To do\n", pause: "Pause the demo", play: "Play the demo" };
+
+  const shelf = document.getElementById("shelf");
+  const cardsEl = document.getElementById("cards");
+  const note = document.getElementById("note");
+  const toast = document.getElementById("toast");
+  const hint = document.getElementById("try");
+  const pauseButton = document.getElementById("pause");
+  document.getElementById("count").textContent = words.count;
+  note.value = words.note;
+
+  const fileIcon = '<svg viewBox="0 0 38 46" aria-hidden="true"><path d="M3 2h22l10 10v31a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z" fill="#fff" stroke="#c4c4ca"/><path d="M25 2v10h10" fill="#ececf0" stroke="#c4c4ca"/><text x="18.5" y="34" text-anchor="middle" font-size="8" font-weight="700" fill="#e5484d" font-family="-apple-system, sans-serif">PDF</text></svg>';
+  const escapeHTML = value => value.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  items.forEach(item => {
+    const card = document.createElement("div");
+    card.className = "card";
+    let body;
+    if (item.image) body = '<div class="body image"></div>';
+    else if (item.file) body = `<div class="body file">${fileIcon}<span>${escapeHTML(item.file)}</span></div>`;
+    else if (item.host) body = `<div class="body link"><span class="host">${escapeHTML(item.host)}</span>${escapeHTML(item.body)}</div>`;
+    else body = `<div class="body${item.mono ? " mono" : ""}">${escapeHTML(item.body).replace(/\n/g, "<br>")}</div>`;
+    card.innerHTML = `<div class="band" style="background:${item.color}"><b>${escapeHTML(item.kind)}</b><small>${escapeHTML(item.app)}</small></div>${body}<div class="foot"><span>${escapeHTML(item.time)}</span><span>${escapeHTML(item.size)}</span></div>`;
+    cardsEl.appendChild(card);
+  });
+  const cards = [...cardsEl.children];
+
+  function select(index) {
+    cards.forEach((card, i) => card.setAttribute("aria-selected", i === index ? "true" : "false"));
+    // 只捲卡片列，不動整頁。
+    const card = cards[index], pad = 20;
+    let left = cardsEl.scrollLeft;
+    if (card.offsetLeft - pad < left) left = card.offsetLeft - pad;
+    else if (card.offsetLeft + card.offsetWidth + pad > left + cardsEl.clientWidth) left = card.offsetLeft + card.offsetWidth + pad - cardsEl.clientWidth;
+    cardsEl.scrollTo({ left, behavior: reducedMotion ? "auto" : "smooth" });
+  }
+
+  // 右上角顯示「現在按的鍵」和這一步在做什麼。
+  function showKeys(keys, caption) {
+    hint.innerHTML = keys.map(key => `<kbd>${key}</kbd>`).join("") + `<span>${caption}</span>`;
+  }
+  const textOf = item => item.file || item.body;
+
+  // 動畫：一連串步驟，每步等一段時間。暫停時停在原地，按播放從下一步接著跑。
+  let paused = true, timer = null, step = 0, round = 0, current = 0;
+  const targets = [1, 3, 0, 6, 5];
+
+  function steps() {
+    const target = targets[round % targets.length];
+    const list = [
+      [900, () => showKeys(["⇧", "⌘", "V"], words.open)],
+      [450, () => hint.querySelectorAll("kbd").forEach(k => k.classList.add("down"))],
+      [700, () => { hint.querySelectorAll("kbd").forEach(k => k.classList.remove("down")); current = 0; select(0); shelf.hidden = false; }],
+    ];
+    for (let i = 1; i <= target; i++) {
+      list.push([i === 1 ? 650 : 0, () => showKeys(["→"], words.pick)]);
+      list.push([140, () => hint.querySelector("kbd").classList.add("down")]);
+      list.push([520, () => { hint.querySelector("kbd").classList.remove("down"); current = i; select(i); }]);
+    }
+    list.push([800, () => showKeys(["return"], words.paste)]);
+    list.push([160, () => hint.querySelector("kbd").classList.add("down")]);
+    list.push([300, () => {
+      hint.querySelector("kbd").classList.remove("down");
+      if (round > 0 && round % targets.length === 0) note.value = words.note;
+      note.value = note.value.replace(/\s*$/, "\n") + textOf(items[current]) + "\n";
+      note.scrollTop = note.scrollHeight;
+      shelf.hidden = true;
+      toast.textContent = words.toast;
+      toast.classList.add("show");
+    }]);
+    list.push([1000, () => toast.classList.remove("show")]);
+    list.push([1600, () => {}]);
+    return list;
+  }
+
+  let plan = steps();
+  function tick() {
+    timer = null;
+    if (paused) return;
+    if (step === -1) { round += 1; plan = steps(); step = 0; }
+    plan[step][1]();
+    step += 1;
+    if (step >= plan.length) step = -1;
+    timer = setTimeout(tick, step === -1 ? 0 : plan[step][0]);
+  }
+  function play() {
+    if (!paused || timer) return;
+    paused = false;
+    timer = setTimeout(tick, step === -1 ? 0 : plan[step][0]);
+    renderPause();
+  }
+  function pause() {
+    paused = true;
+    clearTimeout(timer);
+    timer = null;
+    renderPause();
+  }
+  function renderPause() {
+    pauseButton.innerHTML = paused
+      ? '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9.5-5.5z"/></svg>'
+      : '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 1.5h3v11h-3zM8.5 1.5h3v11h-3z"/></svg>';
+    pauseButton.setAttribute("aria-label", paused ? words.play : words.pause);
+    pauseButton.title = paused ? words.play : words.pause;
+  }
+
+  let userPaused = reducedMotion;
+  pauseButton.addEventListener("click", () => { userPaused = !paused; paused ? play() : pause(); });
+
+  // 捲出畫面或切到別的分頁時先停，回來再接著播（使用者自己按暫停的就不動）。
+  let visible = true;
+  const resume = () => { if (!userPaused && visible && !document.hidden) play(); };
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    visible ? resume() : pause();
+  }).observe(document.getElementById("stage"));
+  document.addEventListener("visibilitychange", () => document.hidden ? pause() : resume());
+
+  if (reducedMotion) {
+    // 不播動畫：停在面板打開、選好卡片的畫面。
+    showKeys(["⇧", "⌘", "V"], words.open);
+    shelf.hidden = false;
+    select(0);
+  }
+  renderPause();
+  resume();
+})();
+</script>
+</body>
+</html>
